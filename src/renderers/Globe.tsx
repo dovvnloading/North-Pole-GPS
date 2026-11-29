@@ -40,34 +40,37 @@ export default function Globe(props: GlobeProps) {
     <div
       className={`earth-view ${flat ? "earth-view--flat" : ""} ${props.reducedMotion ? "earth-view--still" : ""}`}
     >
-      <div className="earth-ambience" aria-hidden="true" />
       {flat ? (
         <LiteMap {...props} />
       ) : (
         <>
-          <div className="earth-orbit earth-orbit--outer" aria-hidden="true">
-            <span>N</span>
-            <i />
-          </div>
+          <div className="earth-ground-shadow" aria-hidden="true" />
           <div className="earth-canvas" ref={container} />
           <div className="earth-sleigh-label" ref={label} aria-hidden="true">
-            <span className="earth-sleigh-callsign">
-              <i /> SANTA–01
+            <span className="earth-sleigh-title">
+              {props.mission.phase === "flight"
+                ? "There goes Santa!"
+                : "Santa’s workshop"}
             </span>
             <span>
               {props.mission.phase === "flight"
-                ? "A little magic in motion"
+                ? (props.mission.current?.name ??
+                  (props.mission.next
+                    ? `On the way to ${props.mission.next.name}`
+                    : "Homeward bound"))
                 : props.mission.phase === "complete" ||
                     props.mission.phase === "archive"
-                  ? "Home at the North Pole"
-                  : "All good things are on their way"}
+                  ? "Home for Christmas"
+                  : "Getting ready at the North Pole"}
             </span>
           </div>
+          <span className="earth-help">Give the world a little spin.</span>
         </>
       )}
       {unavailable && props.mode === "3d" && (
         <span className="map-fallback-note" role="status">
-          Lightweight map · 3D is unavailable on this device
+          A paper map for your journey — the globe isn’t available on this
+          device.
         </span>
       )}
     </div>

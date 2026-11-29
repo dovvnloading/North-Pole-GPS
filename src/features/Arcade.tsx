@@ -30,21 +30,21 @@ const destinations = [
   {
     id: "aurora" as const,
     name: "Aurora",
-    sub: "NORTHERN LIGHTS EXPRESS",
+    sub: "For the northern lights",
     icon: Snowflake,
     key: "1",
   },
   {
     id: "midnight" as const,
     name: "Midnight",
-    sub: "THE MOONLIT MAIL ROUTE",
+    sub: "For the moonlit houses",
     icon: Moon,
     key: "2",
   },
   {
     id: "starlight" as const,
     name: "Starlight",
-    sub: "SPECIAL DELIVERY, WITH SPARKLE",
+    sub: "For the twinkly rooftops",
     icon: Star,
     key: "3",
   },
@@ -70,7 +70,7 @@ function initialRound(): Round {
     score: 0,
     streak: 0,
     bestStreak: 0,
-    feedback: "A little attention makes a big difference.",
+    feedback: "There’s no timer. Take your time and enjoy yourself.",
     lastCorrect: null,
     sequence: [...starter],
   };
@@ -107,7 +107,7 @@ function Present({ destination }: { destination: Destination }) {
         </radialGradient>
       </defs>
       <circle cx="175" cy="156" r="145" fill={`url(#${uid}-halo)`} />
-      <ellipse cx="176" cy="260" rx="79" ry="19" fill="#000" opacity=".2" />
+      <ellipse cx="176" cy="260" rx="79" ry="19" fill="#9c7650" opacity=".14" />
       <g className="exp-present-box">
         <path d="M88 122 176 161 264 122 176 83Z" fill="currentColor" />
         <path d="M88 122V222L176 261V161Z" fill="currentColor" opacity=".8" />
@@ -133,7 +133,7 @@ function Present({ destination }: { destination: Destination }) {
           strokeLinecap="round"
         />
         <path d="M168 106 176 97 189 104 181 115Z" fill="#efdfbd" />
-        <path d="M202 158 251 139 251 187 202 207Z" fill="#122532" />
+        <path d="M202 158 251 139 251 187 202 207Z" fill="#fff7df" />
         <path
           d="M207 159 247 144 247 185 207 201Z"
           fill="none"
@@ -142,18 +142,18 @@ function Present({ destination }: { destination: Destination }) {
           opacity=".5"
         />
         {destination === "aurora" ? (
-          <g stroke="#a4ecd8" strokeWidth="2" fill="none">
+          <g stroke="#315a46" strokeWidth="2" fill="none">
             <path d="M227 154V190M215 164 239 179M215 184 239 159M221 159 227 161 233 155M221 185 227 183 233 185" />
           </g>
         ) : destination === "midnight" ? (
           <path
             d="M232 154C215 158 211 180 227 185 234 186 240 181 242 175 226 183 221 166 232 154Z"
-            fill="#bdc0ed"
+            fill="#526172"
           />
         ) : (
           <path
             d="M228 153 232 164 244 162 235 174 237 185 227 180 217 188 219 174 211 168 223 165Z"
-            fill="#edd199"
+            fill="#a36c2d"
           />
         )}
       </g>
@@ -161,6 +161,92 @@ function Present({ destination }: { destination: Destination }) {
         <path d="M61 91V103M55 97H67M287 181V193M281 187H293M272 56V66M267 61H277" />
         <circle cx="72" cy="203" r="3" />
         <circle cx="293" cy="118" r="2" />
+      </g>
+    </svg>
+  );
+}
+
+function WorkshopShelf() {
+  return (
+    <svg
+      className="exp-workshop-shelf"
+      viewBox="0 0 800 145"
+      preserveAspectRatio="xMidYMin slice"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 23Q200 78 400 26T800 30"
+        fill="none"
+        stroke="#567754"
+        strokeWidth="3"
+      />
+      {[35, 95, 155, 215, 275, 335, 395, 455, 515, 575, 635, 695, 755].map(
+        (x, i) => (
+          <g key={x}>
+            <path
+              d={"M" + x + " " + (i < 7 ? 34 : 20) + "v15"}
+              stroke="#567754"
+              strokeWidth="2"
+            />
+            <circle
+              cx={x}
+              cy={i < 7 ? 53 : 39}
+              r="6"
+              fill={i % 2 ? "#e9bd62" : "#ba5741"}
+            />
+          </g>
+        ),
+      )}
+      <path d="M0 127H800V141H0Z" fill="#c09566" />
+      <path d="M0 127H800" stroke="#a67f55" strokeWidth="3" />
+      <g transform="translate(42 76)">
+        <rect width="37" height="50" rx="5" fill="#83a083" />
+        <path d="M-2 2H39" stroke="#42694b" strokeWidth="7" />
+        <path d="M8 16H29M8 25H22" stroke="#f6eacb" strokeWidth="3" />
+      </g>
+      <g transform="translate(104 86)">
+        <rect width="42" height="40" rx="3" fill="#b94535" />
+        <path d="M20 0V40M0 13H42" stroke="#f4d993" strokeWidth="6" />
+        <path
+          d="M21 0C-3-13 15-24 21 0 26-23 43-12 21 0"
+          stroke="#f4d993"
+          strokeWidth="5"
+          fill="none"
+        />
+      </g>
+      <g transform="translate(188 106)">
+        <circle cx="-13" cy="-36" r="10" fill="#b48759" />
+        <circle cx="13" cy="-36" r="10" fill="#b48759" />
+        <ellipse cy="-24" rx="23" ry="21" fill="#c59a68" />
+        <ellipse cy="4" rx="23" ry="20" fill="#c59a68" />
+        <ellipse cy="-18" rx="11" ry="8" fill="#ead3a9" />
+        <circle cx="-8" cy="-27" r="2.5" fill="#5a4433" />
+        <circle cx="8" cy="-27" r="2.5" fill="#5a4433" />
+        <ellipse cy="-20" rx="3" ry="2.5" fill="#5a4433" />
+        <path
+          d="M-10-2 0 2 10-2"
+          stroke="#b94535"
+          strokeWidth="6"
+          fill="none"
+        />
+      </g>
+      <g transform="translate(566 87)">
+        <rect width="67" height="32" rx="4" fill="#6b9274" />
+        <rect x="42" y="-24" width="25" height="29" rx="3" fill="#b94535" />
+        <rect x="47" y="-19" width="15" height="14" fill="#e9d597" />
+        <path d="M-1 2H68" stroke="#315a46" strokeWidth="4" />
+        <circle cx="15" cy="34" r="9" fill="#735a44" />
+        <circle cx="54" cy="34" r="9" fill="#735a44" />
+        <circle cx="15" cy="34" r="3" fill="#d7c09a" />
+        <circle cx="54" cy="34" r="3" fill="#d7c09a" />
+      </g>
+      <g transform="translate(697 98)">
+        <path d="M0-45-28 10H28Z" fill="#315a46" />
+        <path d="M0-23-32 24H32Z" fill="#567a53" />
+        <rect x="-4" y="20" width="8" height="9" fill="#9c7650" />
+        <circle cx="-9" cy="3" r="4" fill="#e9bd62" />
+        <circle cx="11" cy="14" r="4" fill="#c46649" />
+        <path d="m0-56 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="#e9bd62" />
       </g>
     </svg>
   );
@@ -222,8 +308,8 @@ export default function Arcade() {
         feedback: correct
           ? streak >= 3
             ? `${streak} in a row. You’ve found your rhythm!`
-            : "Right route. A little magic, delivered."
-          : "That one took the scenic route. A fresh parcel is waiting.",
+            : "Lovely! That gift is on its way."
+          : "Oops, a little mix-up! Let’s try the next gift.",
       };
     });
   const pause = () => {
@@ -242,28 +328,31 @@ export default function Arcade() {
     round.status === "playing"
       ? `${round.feedback} Parcel ${round.index + 1} of 12 is headed for ${destination.name}.`
       : round.status === "finished"
-        ? `Shift complete. ${round.score / 100} of 12 parcels delivered correctly. Your score is ${round.score} points.`
+        ? `All wrapped up. ${round.score / 100} of 12 parcels delivered correctly. Your score is ${round.score} points.`
         : round.status === "paused"
-          ? "Your shift is paused. Resume when you are ready."
+          ? "Your game is paused. Come back when you are ready."
           : round.feedback;
   return (
     <section className="exp-page exp-arcade" aria-labelledby="arcade-title">
       <div className="exp-page-heading">
         <div>
           <p className="exp-eyebrow">
-            <Sparkles size={13} /> A LITTLE BREAK AT THE NORTH POLE
+            <Gift size={19} /> An extra pair of helping hands
           </p>
           <h1 id="arcade-title">
-            Small gifts. <em>Big joy.</em>
+            A little wrapping. <em>A lot of joy.</em>
           </h1>
           <p>
-            The workshop could use a helping hand. Shall we make some magic?
+            Twelve gifts, three delivery bags, and one very helpful you. Let’s
+            get these presents on their way.
           </p>
         </div>
-        <div className="exp-heading-badge">
-          <Gift size={20} />
+        <div className="exp-arcade-ribbon" aria-hidden="true">
+          <Star size={25} fill="currentColor" />
           <span>
-            ELF ARCADE<small>No rush. Just a little fun.</small>
+            Official
+            <br />
+            little helper
           </span>
         </div>
       </div>
@@ -295,19 +384,19 @@ export default function Arcade() {
         >
           <div className="exp-game-header">
             <div>
-              <span className="exp-dot" />
-              <strong>GIFT SORT</strong>
-              <span className="exp-game-edition">WORKSHOP EDITION</span>
+              <Gift size={25} />
+              <strong>The wrapping table</strong>
+              <span className="exp-game-edition">Made with love</span>
             </div>
             <div className="exp-game-header-actions">
               <span>
                 {round.status === "ready"
-                  ? "READY WHEN YOU ARE"
+                  ? "Ready when you are"
                   : round.status === "finished"
-                    ? "SHIFT COMPLETE"
+                    ? "All wrapped up!"
                     : round.status === "paused"
-                      ? "ON A COCOA BREAK"
-                      : `PARCEL ${round.index + 1} OF 12`}
+                      ? "A little cocoa break"
+                      : `Gift ${round.index + 1} of 12`}
               </span>
               {(round.status === "playing" || round.status === "paused") && (
                 <button
@@ -330,39 +419,50 @@ export default function Arcade() {
           </div>
           <div
             className="exp-game-progress"
-            aria-label={`${round.index} of 12 parcels sorted`}
+            role="progressbar"
+            aria-label="Gifts sorted"
+            aria-valuemin={0}
+            aria-valuemax={12}
+            aria-valuenow={round.index}
           >
-            <span style={{ width: `${(round.index / 12) * 100}%` }} />
+            {Array.from({ length: 12 }, (_, i) => (
+              <span
+                key={i}
+                className={i < round.index ? "is-sorted" : ""}
+                aria-hidden="true"
+              >
+                <Gift size={15} />
+              </span>
+            ))}
           </div>
-          <div
-            className={`exp-game-stage ${round.status === "paused" ? "is-paused" : ""}`}
-          >
+          <div className={"exp-game-stage exp-game-stage-" + round.status}>
+            <WorkshopShelf />
             {round.status === "finished" ? (
               <div className="exp-game-complete">
                 <div className="exp-trophy">
                   <Trophy size={48} strokeWidth={1.2} />
                   <Sparkles size={18} />
                 </div>
-                <p className="exp-eyebrow">THAT’S A WRAP</p>
+                <p className="exp-eyebrow">That’s a wrap!</p>
                 <h2>
                   {round.score === 1200
-                    ? "A perfect little shift."
-                    : "A little joy, delivered."}
+                    ? "You’re a Christmas star!"
+                    : "Thank you, little helper!"}
                 </h2>
                 <p>
                   {round.score === 1200
-                    ? "Every parcel found its way. The workshop sends its thanks."
+                    ? "Twelve happy deliveries. The elves are cheering for you."
                     : `${round.score / 100} of 12 parcels found their route. Thank you for lending a hand.`}
                 </p>
                 <div className="exp-result-score">
                   <strong>{round.score.toLocaleString()}</strong>
-                  <span>POINTS OF HOLIDAY CHEER</span>
+                  <span>points of Christmas cheer</span>
                 </div>
                 <button className="exp-primary-button" onClick={start}>
                   <RotateCcw size={16} /> Play another round
                 </button>
                 <span className="exp-game-no-rush">
-                  The next shift can always wait.
+                  Come back whenever you fancy another go.
                 </span>
               </div>
             ) : (
@@ -374,21 +474,22 @@ export default function Arcade() {
                 {round.status === "ready" ? (
                   <div className="exp-game-intro">
                     <p className="exp-eyebrow">
-                      TWELVE PARCELS. THREE HAPPY DESTINATIONS.
+                      A little game from Santa’s workshop
                     </p>
                     <h2>
-                      A good day to <em>give.</em>
+                      Ready, set, <em>gift!</em>
                     </h2>
                     <p>
-                      Match the symbol on each parcel to its delivery route.
+                      Look at the symbol on the gift, then pop it into the
+                      matching delivery bag.
                     </p>
                     <button className="exp-primary-button" onClick={start}>
-                      Start your little shift <ArrowRight size={17} />
+                      Let’s play <ArrowRight size={17} />
                     </button>
                   </div>
                 ) : (
                   <div className="exp-parcel-label">
-                    <span>THIS PARCEL IS HEADED FOR</span>
+                    <span>This gift belongs in</span>
                     <strong>
                       <GiftIcon size={19} />
                       {destination.name}
@@ -454,10 +555,10 @@ export default function Arcade() {
         </div>
         <aside className="exp-arcade-sidebar">
           <div className="exp-shift-card">
-            <p className="exp-eyebrow">YOUR WORKSHOP SHIFT</p>
+            <p className="exp-eyebrow">Your little scorecard</p>
             <div className="exp-score-main">
               <strong>{round.score.toLocaleString()}</strong>
-              <span>HOLIDAY CHEER</span>
+              <span>Christmas cheer</span>
             </div>
             <div className="exp-score-row">
               <span>
@@ -490,30 +591,29 @@ export default function Arcade() {
           <div className="exp-game-howto" id={instructionsId}>
             <div>
               <Keyboard size={18} />
-              <span>SMALL INSTRUCTIONS. BIG FUN.</span>
+              <span>Here’s how to play</span>
             </div>
             <ol>
               <li>
-                <span>01</span>
+                <span>1</span>
                 <p>
-                  Read the label.
-                  <small>Each parcel has a symbol and a destination.</small>
+                  Peek at the gift.
+                  <small>Every parcel has a picture and a destination.</small>
                 </p>
               </li>
               <li>
-                <span>02</span>
+                <span>2</span>
                 <p>
-                  Choose its route.
+                  Find the matching bag.
                   <small>
-                    Tap a destination, or press 1, 2, or 3 while the game has
-                    focus.
+                    Tap a bag, or press 1, 2, or 3 while the game has focus.
                   </small>
                 </p>
               </li>
               <li>
-                <span>03</span>
+                <span>3</span>
                 <p>
-                  Enjoy the giving.
+                  Give yourself a little cheer.
                   <small>
                     Earn 100 points for each correct delivery. There is no
                     timer.
@@ -524,7 +624,27 @@ export default function Arcade() {
           </div>
           <div className="exp-cocoa-note">
             <div className="exp-cocoa-icon" aria-hidden="true">
-              ☕
+              <svg viewBox="0 0 70 70">
+                <path
+                  d="M51 29H57Q67 29 64 41T50 50"
+                  fill="none"
+                  stroke="#b94535"
+                  strokeWidth="6"
+                />
+                <path d="M14 26H53V51Q34 66 14 51Z" fill="#b94535" />
+                <ellipse cx="34" cy="26" rx="19" ry="5" fill="#ecd5aa" />
+                <path
+                  d="M26 18C18 8 33 10 26 2M40 18C32 8 47 10 40 2"
+                  stroke="#b09a76"
+                  strokeWidth="2.5"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="m35 35 2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1Z"
+                  fill="#f3d490"
+                />
+              </svg>
             </div>
             <p>
               Every elf needs a break.

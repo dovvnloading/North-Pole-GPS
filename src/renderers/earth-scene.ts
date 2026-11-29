@@ -8,7 +8,7 @@ import {
   deriveMission,
 } from "../core/mission";
 import type { Position } from "../core/mission";
-import { arc, seededRandom, xyz } from "./geography";
+import { arc, xyz } from "./geography";
 import {
   createEarthTextures,
   createPointTexture,
@@ -30,29 +30,18 @@ const vertexShader = `
 
 const fragmentShader = `
   uniform sampler2D earthMap;
-  uniform sampler2D nightMap;
-  uniform vec3 sunDirection;
-  uniform float radar;
+  uniform vec3 studioLight;
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vWorld;
   void main() {
     vec3 normal = normalize(vNormal);
     vec3 viewDirection = normalize(cameraPosition - vWorld);
-    float sunlight = dot(normal, sunDirection);
-    float day = smoothstep(-0.15, 0.35, sunlight);
+    float light = 0.65 + 0.35 * max(0.0, dot(normal, studioLight));
     vec3 earth = texture2D(earthMap, vUv).rgb;
-    vec3 lights = texture2D(nightMap, vUv).rgb;
-    float light = 0.32 + 0.78 * max(0.0, sunlight);
-    vec3 color = earth * light;
-    color += lights * (1.0 - day) * vec3(1.35, 1.0, 0.75);
-    float rim = pow(1.0 - max(dot(normal, viewDirection), 0.0), 3.8);
-    color += vec3(0.12, 0.34, 0.48) * rim * 0.38;
-    float sea = smoothstep(0.01, 0.08, earth.b - earth.r);
-    float specular = pow(max(dot(reflect(-sunDirection, normal), viewDirection), 0.0), 35.0);
-    color += vec3(0.24, 0.42, 0.48) * specular * sea * 0.17;
-    float luminance = dot(color, vec3(0.3, 0.59, 0.11));
-    color = mix(color, luminance * vec3(0.45, 1.35, 1.08), radar);
+    // Soft window light on a matte painted toy; no specular shine or neon rim.
+    float edge = smoothstep(0.0, 0.65, max(dot(normal, viewDirection), 0.0));
+    vec3 color = earth * light * (0.91 + 0.09 * edge) * vec3(1.025, 1.0, 0.955);
     gl_FragColor = vec4(color, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -102,12 +91,11 @@ export function createEarthScene(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
+  renderer.toneMapping = THREE.NoToneMapping;
   canvas.setAttribute("role", "img");
   canvas.setAttribute(
     "aria-label",
-    "Interactive Earth. Drag to orbit, scroll to zoom, or use arrow keys and plus or minus. Select a city marker to explore.",
+    "Santa's Christmas globe. Drag to turn the world, scroll to get closer, or use arrow keys and plus or minus. Choose a little city dot to explore.",
   );
   canvas.tabIndex = 0;
   container.append(canvas);
@@ -134,29 +122,13 @@ export function createEarthScene(
   const material = new THREE.ShaderMaterial({
     uniforms: {
       earthMap: { value: textures.map },
-      nightMap: { value: textures.night },
-      sunDirection: { value: new THREE.Vector3(1, 0.3, 1).normalize() },
-      radar: { value: 0 },
+      studioLight: { value: new THREE.Vector3(1, 0.6, 1).normalize() },
     },
     vertexShader,
     fragmentShader,
   });
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), material);
   scene.add(sphere);
-
-  const atmosphereMaterial = new THREE.ShaderMaterial({
-    vertexShader: `varying vec3 vNormal; void main() { vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `varying vec3 vNormal; void main() { float glow = pow(max(0.0, 0.67 + dot(normalize(vNormal), vec3(0.0, 0.0, 1.0))), 3.0); gl_FragColor = vec4(0.18, 0.53, 0.75, glow * 0.70); }`,
-    side: THREE.BackSide,
-    blending: THREE.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-  });
-  const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1.045, 64, 40),
-    atmosphereMaterial,
-  );
-  scene.add(atmosphere);
 
   const pointTexture = createPointTexture();
   const cityGeometry = new THREE.BufferGeometry();
@@ -168,51 +140,23 @@ export function createEarthScene(
     ),
   );
   const cityMaterial = new THREE.PointsMaterial({
-    color: 0xffd59a,
-    size: 0.022,
+    color: 0xffffff,
+    size: 0.016,
     map: pointTexture,
     transparent: true,
-    opacity: 0.76,
+    opacity: 0.9,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
   });
   scene.add(new THREE.Points(cityGeometry, cityMaterial));
-
-  const random = seededRandom(128);
-  const starPositions: number[] = [];
-  for (let i = 0; i < 1100; i++) {
-    const u = random() * 2 - 1;
-    const theta = random() * Math.PI * 2;
-    const radius = 14 + random() * 14;
-    starPositions.push(
-      Math.sqrt(1 - u * u) * Math.cos(theta) * radius,
-      u * radius,
-      Math.sqrt(1 - u * u) * Math.sin(theta) * radius,
-    );
-  }
-  const starGeometry = new THREE.BufferGeometry();
-  starGeometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(starPositions, 3),
-  );
-  const starMaterial = new THREE.PointsMaterial({
-    color: 0xa8c1cc,
-    size: 0.032,
-    map: pointTexture,
-    transparent: true,
-    opacity: 0.65,
-    depthWrite: false,
-  });
-  scene.add(new THREE.Points(starGeometry, starMaterial));
 
   const future = new THREE.Line(
     new THREE.BufferGeometry(),
     new THREE.LineDashedMaterial({
-      color: 0x85b4a9,
+      color: 0x9b7a51,
       transparent: true,
-      opacity: 0.21,
-      dashSize: 0.015,
-      gapSize: 0.012,
+      opacity: 0.3,
+      dashSize: 0.007,
+      gapSize: 0.02,
       depthWrite: false,
     }),
   );
@@ -221,10 +165,12 @@ export function createEarthScene(
   // mission changes its draw range, never reallocates the entire world trail.
   const completed = new THREE.Line(
     future.geometry.clone(),
-    new THREE.LineBasicMaterial({
-      color: 0x71e9bc,
+    new THREE.LineDashedMaterial({
+      color: 0xb34c3d,
       transparent: true,
-      opacity: 0.7,
+      opacity: 0.72,
+      dashSize: 0.011,
+      gapSize: 0.015,
       depthWrite: false,
     }),
   );
@@ -241,7 +187,7 @@ export function createEarthScene(
   const active = new THREE.Line(
     activeGeometry,
     new THREE.LineBasicMaterial({
-      color: 0xffd395,
+      color: 0xa94336,
       transparent: true,
       opacity: 0.95,
       depthWrite: false,
@@ -258,13 +204,13 @@ export function createEarthScene(
       depthTest: true,
     }),
   );
-  sleigh.scale.setScalar(0.28);
+  sleigh.scale.setScalar(0.34);
   sleigh.position.set(...xyz(getProps().mission.position, 1.055));
   scene.add(sleigh);
   const selectedRing = new THREE.Mesh(
     new THREE.RingGeometry(0.014, 0.021, 36),
     new THREE.MeshBasicMaterial({
-      color: 0x94f4d0,
+      color: 0xb34838,
       transparent: true,
       opacity: 1,
       side: THREE.DoubleSide,
@@ -398,11 +344,6 @@ export function createEarthScene(
       lastEpoch = props.epoch;
       lastRate = rate;
       anchorAt = time;
-      const date = new Date(props.epoch);
-      const hours = date.getUTCHours() + date.getUTCMinutes() / 60;
-      material.uniforms.sunDirection.value.set(
-        ...xyz({ lat: -23.4, lon: 180 - hours * 15 }),
-      );
     }
     // UI data remains at one semantic tick/second. Only this small pure renderer
     // snapshot advances between ticks, at the actual selected playback rate.
@@ -448,7 +389,6 @@ export function createEarthScene(
     const props = getProps();
     const visualMission = sampleVisualMission(time);
     controls.enableDamping = !props.reducedMotion;
-    material.uniforms.radar.value = props.theme === "radar" ? 1 : 0;
     future.visible = props.showRoute;
     completed.visible = props.showRoute;
     active.visible = props.showRoute && visualMission.phase === "flight";
@@ -514,6 +454,15 @@ export function createEarthScene(
         targetDistance = null;
     }
     controls.update();
+    const studioDirection = camera.position.clone().normalize();
+    const cameraRight = new THREE.Vector3()
+      .crossVectors(camera.up, studioDirection)
+      .normalize();
+    studioDirection
+      .addScaledVector(cameraRight, -0.55)
+      .addScaledVector(camera.up, 0.6)
+      .normalize();
+    material.uniforms.studioLight.value.copy(studioDirection);
     renderer.render(scene, camera);
 
     projection.copy(sleigh.position).project(camera);
@@ -522,7 +471,7 @@ export function createEarthScene(
       sleigh.position.clone().normalize().dot(worldDirection) > 0.08 &&
       projection.z < 1;
     label.style.opacity = visible ? "1" : "0";
-    label.style.transform = `translate(${(projection.x * 0.5 + 0.5) * width + 28}px, ${(-projection.y * 0.5 + 0.5) * height - 21}px)`;
+    label.style.transform = `translate(${Math.min(width - 175, Math.max(8, (projection.x * 0.5 + 0.5) * width + 32))}px, ${Math.max(8, (-projection.y * 0.5 + 0.5) * height - 24)}px)`;
   }
   frame = requestAnimationFrame(render);
 
@@ -551,7 +500,6 @@ export function createEarthScene(
     });
     (sleigh.material as THREE.Material).dispose();
     textures.map.dispose();
-    textures.night.dispose();
     pointTexture.dispose();
     sleighTexture.dispose();
     renderer.dispose();

@@ -42,8 +42,8 @@ type View = "track" | "village" | "passport" | "arcade";
 const navigation = [
   {
     id: "track" as const,
-    label: "Mission control",
-    mobile: "Track",
+    label: "Follow Santa",
+    mobile: "Santa",
     icon: Compass,
   },
   {
@@ -54,14 +54,14 @@ const navigation = [
   },
   {
     id: "passport" as const,
-    label: "My passport",
+    label: "Your passport",
     mobile: "Passport",
     icon: BookOpen,
   },
   {
     id: "arcade" as const,
-    label: "Elf arcade",
-    mobile: "Arcade",
+    label: "Play a little",
+    mobile: "Games",
     icon: Gamepad2,
   },
 ];
@@ -97,25 +97,26 @@ function readLocation() {
 
 function BrandMark() {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" className="brand-mark">
-      <circle
-        cx="24"
-        cy="24"
-        r="19"
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity=".3"
-        strokeWidth=".8"
+    <svg viewBox="0 0 64 64" aria-hidden="true" className="brand-mark">
+      <path d="M13 29C14 10 32 3 49 11l8 10-16-4-18 16Z" fill="#b94738" />
+      <circle cx="55" cy="21" r="7" fill="#fff9e9" stroke="#dcc9a7" />
+      <path
+        d="M14 29q18-9 36-2l-1 12-34 2Z"
+        fill="#fff9e9"
+        stroke="#dcc9a7"
+        strokeWidth="1.4"
       />
       <path
-        d="M24 1V8M24 40V47M1 24H8M40 24H47"
-        stroke="currentColor"
-        strokeOpacity=".5"
+        d="M15 39q-5 21 16 23 25-4 20-26l-7 9-12-6-10 8Z"
+        fill="#fff9e9"
+        stroke="#dcc9a7"
+        strokeWidth="1.4"
       />
-      <path d="m35 9-7 21-15 9 7-21Z" fill="currentColor" />
-      <path d="m35 9-11 15 4 6Z" fill="#153b3d" />
-      <path d="m13 39 11-15-4-6Z" fill="currentColor" fillOpacity=".35" />
-      <circle cx="24" cy="24" r="2" fill="#0b1822" />
+      <ellipse cx="33" cy="38" rx="14" ry="11" fill="#e9b38b" />
+      <circle cx="26" cy="36" r="1.5" fill="#493829" />
+      <circle cx="40" cy="36" r="1.5" fill="#493829" />
+      <ellipse cx="33" cy="41" rx="5" ry="3.5" fill="#ca7057" />
+      <path d="M32 44q-11-4-15 4 10 6 16-2 6 7 16 0-8-5-16-2Z" fill="#fff9e9" />
     </svg>
   );
 }
@@ -258,7 +259,7 @@ export default function App() {
     url.hash = `/track${params.size ? `?${params}` : ""}`;
     try {
       await navigator.clipboard.writeText(url.href);
-      setToast("A little magic, copied. Your journey link is ready to share.");
+      setToast("Link copied! Pass the adventure along.");
     } catch {
       setShareLink(url.href);
     }
@@ -278,17 +279,13 @@ export default function App() {
       </a>
       {!tv && (
         <header className="site-header">
-          <a
-            className="brand"
-            href="#/track"
-            aria-label="SleighSignal mission control"
-          >
+          <a className="brand" href="#/track" aria-label="SleighSignal home">
             <BrandMark />
             <span>
               <strong>
-                SLEIGH<span className="brand-light">SIGNAL</span>
+                SleighSignal<span className="brand-dot">.</span>
               </strong>
-              <small>FOLLOW THE WONDER</small>
+              <small>Christmas starts here</small>
             </span>
           </a>
           <nav className="main-nav" aria-label="Main navigation">
@@ -306,42 +303,22 @@ export default function App() {
           </nav>
           <div className="header-actions">
             <button
-              className="icon-button header-search"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search destinations"
-              title="Find a city (/)"
-            >
-              <Search size={19} />
-              <kbd>/</kbd>
-            </button>
-            <button
-              className="icon-button"
+              className="sound-button"
               onClick={() => void sound.toggle()}
-              aria-label={
-                sound.enabled ? "Mute ambient sound" : "Enable ambient sound"
-              }
-              title={sound.enabled ? "Sound on" : "Sound off"}
+              aria-label={sound.enabled ? "Turn sound off" : "Turn sound on"}
               aria-pressed={sound.enabled}
             >
-              {sound.enabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              {sound.enabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+              <span>{sound.enabled ? "Sound on" : "Sound off"}</span>
             </button>
             <button
-              className="icon-button"
+              className="icon-button settings-button"
               onClick={() => setSettingsOpen(true)}
               aria-label="Open settings"
               title="Settings"
               aria-haspopup="dialog"
             >
-              <Settings2 size={18} />
-            </button>
-            <span className="header-divider" />
-            <button
-              className="share-button"
-              aria-label="Share the magic"
-              onClick={() => void share()}
-            >
-              <Share2 size={14} />
-              <span>Share the magic</span>
+              <Settings2 size={21} />
             </button>
           </div>
         </header>
@@ -373,6 +350,7 @@ export default function App() {
               onGraphicsChange={setGraphics}
               onVillage={() => navigate("village")}
               onPassport={() => navigate("passport")}
+              onArcade={() => navigate("arcade")}
               onTv={() => setTv((value) => !value)}
               tv={tv}
               units={units}
@@ -399,20 +377,20 @@ export default function App() {
       {!tv && (
         <>
           <footer className="site-footer">
-            <span className="footer-brand">
-              <Compass size={14} />
-              SLEIGHSIGNAL<span>·</span>A little wonder. A whole world.
-            </span>
-            <div>
-              <span className="simulation-label">
-                <span className="status-dot" />
-                An imagined Christmas journey
-              </span>
+            <div className="footer-message">
+              <Heart size={22} />
+              <span>From the North Pole, with love.</span>
+              <small>A make-believe Christmas adventure for everyone.</small>
+            </div>
+            <div className="footer-links">
+              <button aria-label="Share the magic" onClick={() => void share()}>
+                <Share2 size={17} /> Share this adventure
+              </button>
               <button onClick={() => setAboutOpen(true)}>
-                About the magic <Info size={13} />
+                About SleighSignal
               </button>
               <a href={SOURCE} target="_blank" rel="noreferrer">
-                Open source <ArrowUpRight size={13} />
+                Made in the open <ArrowUpRight size={15} />
               </a>
             </div>
           </footer>
@@ -452,26 +430,22 @@ export default function App() {
                 <Globe2 size={18} />
                 Your view of the world
               </strong>
-              <p>Choose a cinematic globe or a lighter map.</p>
+              <p>A little toy world, or an unfolding paper atlas.</p>
             </div>
-            <div
-              className="segmented"
-              role="group"
-              aria-label="Graphics quality"
-            >
+            <div className="segmented" role="group" aria-label="Map style">
               <button
                 aria-pressed={graphics === "3d"}
                 className={graphics === "3d" ? "active" : ""}
                 onClick={() => setGraphics("3d")}
               >
-                3D Earth
+                Toy globe
               </button>
               <button
                 aria-pressed={graphics === "2d"}
                 className={graphics === "2d" ? "active" : ""}
                 onClick={() => setGraphics("2d")}
               >
-                2D Map
+                Paper map
               </button>
             </div>
           </div>
@@ -551,7 +525,7 @@ export default function App() {
       )}
       {aboutOpen && (
         <Modal
-          title="A little code. A lot of Christmas."
+          title="A little Christmas, for everyone."
           onClose={() => setAboutOpen(false)}
         >
           <div className="about-story">
@@ -634,7 +608,7 @@ export default function App() {
             Explore the open-source project <ArrowUpRight size={16} />
           </a>
           <p className="dialog-footnote">
-            AGPL-3.0 · Season {SEASON} · North Pole Mission Control
+            Season {SEASON} · With love from SleighSignal
           </p>
         </Modal>
       )}
