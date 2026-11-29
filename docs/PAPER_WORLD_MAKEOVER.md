@@ -24,7 +24,7 @@ SleighSignal is now a Christmas field journal: warm ivory paper, pine ink, cranb
 
 ## Artwork
 
-Seven original images are integrated in `public/art/paper-world/`: Santa and sleigh, village panorama, workshop, reindeer, passport, toy-and-gift scene, and postal compass. Their combined production size is **1,656,030 bytes**; they replace a single 2,360,566-byte hero. The six foreground cutouts preserve alpha transparency.
+Seven original images are integrated in `public/art/paper-world/`: Santa and sleigh, village panorama, workshop, reindeer, passport, toy-and-gift scene, and postal compass. Their combined production size is **1,656,030 bytes**; they replace a single 2,360,582-byte hero. The six foreground cutouts preserve alpha transparency.
 
 Twelve original SVG icons in `src/components/PaperIcon.tsx` support the same visual language and stay sharp at navigation size. Lucide remains for familiar utility controls. The old coarse discovery illustrations and redundant hero styles were removed.
 
