@@ -62,12 +62,12 @@
     -webkit-font-smoothing: antialiased;
   }
   html {
-    min-width: 320px;
+    min-width: 0;
     scroll-behavior: smooth;
     scrollbar-color: #3b4a58 #0c1420;
   }
   body {
-    min-width: 320px;
+    min-width: 0;
     background:
       radial-gradient(ellipse at 80% 0%, #13252b55, transparent 36%), var(--bg);
     line-height: 1.5;
@@ -1961,18 +1961,18 @@
     min-height: 230px;
   }
   .santa-illustration {
-    position: absolute;
-    width: 155px;
-    right: 3px;
-    bottom: 15px;
-    opacity: 0.6;
+    position: static;
+    width: 100%;
+    height: 90px;
+    margin: 8px 0;
+    opacity: 1;
   }
   .santa-card p {
     max-width: 200px;
     position: relative;
   }
   .santa-card h3 {
-    margin-top: 23px;
+    margin-top: 8px;
     max-width: 260px;
   }
   .santa-card .text-button {
@@ -2243,9 +2243,7 @@
     font-size: 10px;
   }
   .santa-illustration {
-    width: 120px;
-    bottom: 35px;
-    opacity: 0.25;
+    height: 80px;
   }
   .santa-card .text-button {
     font-size: 9px;
@@ -2519,10 +2517,9 @@
     max-width: 250px;
   }
   .santa-illustration {
-    opacity: 0.6;
-    width: 165px;
-    height: 100px;
-    bottom: 28px;
+    height: 110px;
+    max-width: 280px;
+    align-self: center;
   }
   .santa-card .text-button {
     font-size: 11px;
@@ -2598,6 +2595,28 @@
   }
   .result-time {
     font-size: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .site-header {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .site-header .brand {
+    font-size: 14px;
+    gap: 6px;
+    letter-spacing: 0.4px;
+  }
+  .site-header .brand-mark {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+  .site-header .brand small {
+    letter-spacing: 1.8px;
+  }
+  .header-actions .share-button {
+    margin-left: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

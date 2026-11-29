@@ -811,7 +811,7 @@ export default function Tracker({
           <div className="search-input-wrap">
             <Search size={18} />
             <input
-              autoFocus
+              data-dialog-initial-focus
               aria-label="Filter flight plan"
               placeholder="Filter cities or countries…"
               value={planFilter}

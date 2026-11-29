@@ -79,6 +79,26 @@ The original 300 KB essential/1 MB default-experience targets remain optimizatio
 
 These are release checks, not statements that all devices or assistive technologies have already been verified. Record observed evidence in the implementation PR and release notes.
 
+### Live review — November 29, 2026
+
+The initial implementation was verified on the published GitHub Pages site in a connected desktop Chrome browser. Responsive checks used 390 × 844 and 320 × 740 CSS-pixel viewports; these are browser layout checks, not physical-phone testing.
+
+| Scenario | Observed result |
+| --- | --- |
+| Production boot | Project-path assets loaded, the 3D Earth rendered, and the current-date countdown appeared. |
+| Flight rehearsal | Start, pause, city-arrival jump, end-of-timeline seeking, restart at takeoff and return to current time worked. |
+| Geographic views | 3D Earth, 2D map, radar, city selection and Follow Santa responded. Television view exited with Escape. |
+| City search | New York resolved to its city detail and local estimated arrival. Flight-plan filtering found Tokyo and started its rehearsal. |
+| Passport | A visited Sydney stamp was collected in rehearsal, the collection filter showed it, and Escape restored focus to the originating city card. Returning to current time showed the separate current collection. |
+| Village | Landmark selection updated the field notes; Polar Post exposed greeting and postcard-download controls and handled the download action. |
+| Gift Sort | A full twelve-parcel round completed with 1,200 points, a twelve-delivery streak and a persisted personal best. Keyboard delivery, pause, resume and game-focus restoration were exercised. |
+| Preferences | Distance selection, reduced-motion state, silent startup and preference reset were inspected. |
+| Runtime | No warnings or errors were reported by the browser console during this walkthrough. |
+
+The phone-width review found two presentation issues: the Santa illustration could overlap its card copy, and a 320px body minimum caused a 15px overflow when desktop scrollbars reduced the content viewport. The follow-up polish keeps the illustration in document flow, removes that minimum and compacts the smallest header. It also explicitly focuses the search input after the native dialog opens. The polish PR records the final deployed recheck.
+
+Real iOS/Android GPU behavior, assistive-technology testing, forced WebGL loss, denied-storage injection, measured transfer waterfalls and field performance remain separate validation work. No Lighthouse score, accessibility certification or frame-rate guarantee is implied by this review.
+
 ## 6. CI and Pages publication
 
 The PR workflow has `contents: read` and uses no deployment credentials. It installs locked dependencies, checks types, runs tests, builds and checks the distribution budget. It does not use `pull_request_target`, publish PR artifacts publicly, or run a privileged checkout of contributor code.
