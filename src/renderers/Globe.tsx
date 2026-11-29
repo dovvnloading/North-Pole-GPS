@@ -47,30 +47,13 @@ export default function Globe(props: GlobeProps) {
           <div className="earth-ground-shadow" aria-hidden="true" />
           <div className="earth-canvas" ref={container} />
           <div className="earth-sleigh-label" ref={label} aria-hidden="true">
-            <span className="earth-sleigh-title">
-              {props.mission.phase === "flight"
-                ? "There goes Santa!"
-                : "Santa’s workshop"}
-            </span>
-            <span>
-              {props.mission.phase === "flight"
-                ? (props.mission.current?.name ??
-                  (props.mission.next
-                    ? `On the way to ${props.mission.next.name}`
-                    : "Homeward bound"))
-                : props.mission.phase === "complete" ||
-                    props.mission.phase === "archive"
-                  ? "Home for Christmas"
-                  : "Getting ready at the North Pole"}
-            </span>
+            <span className="earth-sleigh-title">Santa</span>
           </div>
-          <span className="earth-help">Give the world a little spin.</span>
         </>
       )}
       {unavailable && props.mode === "3d" && (
         <span className="map-fallback-note" role="status">
-          A paper map for your journey — the globe isn’t available on this
-          device.
+          3D unavailable. Showing the map.
         </span>
       )}
     </div>

@@ -4,7 +4,7 @@ import "./styles/fonts.css";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import "./styles/global.css";
-import "./styles/paper-world.css";
+import "./styles/tracker.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

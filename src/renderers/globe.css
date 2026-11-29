@@ -74,21 +74,6 @@
   font: 600 16px/1.15 var(--font-display);
   color: #994536;
 }
-.earth-sleigh-label > span:last-child {
-  color: #63705a;
-  font: 12px/1.4 var(--font-sans);
-}
-.earth-help {
-  position: absolute;
-  bottom: 1.5%;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  color: #727560;
-  font: italic 16px/1.4 var(--font-display);
-  text-align: center;
-  white-space: nowrap;
-}
 .lite-map {
   width: 100%;
   height: 100%;
@@ -131,16 +116,6 @@
   stroke-width: 5px;
   stroke-linejoin: round;
 }
-.map-projection-label {
-  position: absolute;
-  bottom: 6%;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #7b745e;
-  font: italic 16px var(--font-display);
-  white-space: nowrap;
-  pointer-events: none;
-}
 .map-fallback-note {
   position: absolute;
   bottom: 1%;
@@ -169,25 +144,12 @@
     bottom: 54px;
     height: 5%;
   }
-  .earth-help {
-    bottom: 10px;
-  }
   .earth-sleigh-title {
     font-size: 14px;
   }
   .earth-sleigh-label {
     max-width: 145px;
     padding: 7px 10px;
-  }
-  .earth-sleigh-label > span:last-child {
-    font-size: 11px;
-  }
-  .earth-help,
-  .map-projection-label {
-    font-size: 14px;
-  }
-  .map-projection-label {
-    bottom: 12%;
   }
   .map-fallback-note {
     font-size: 10px;
