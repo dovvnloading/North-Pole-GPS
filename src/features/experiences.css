@@ -575,8 +575,14 @@
   display: block;
   margin-bottom: 8px;
 }
+.exp-postcard-options {
+  min-width: 0;
+  max-width: 100%;
+}
 .exp-postcard-options select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 9px;
   border: 1px solid #2b4352;
   background: #142734;
@@ -2190,7 +2196,7 @@
   }
   .exp-place-panel {
     padding: 21px;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
   .exp-place-icon {

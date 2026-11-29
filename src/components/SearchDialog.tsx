@@ -38,7 +38,7 @@ export default function SearchDialog({
       <div className="search-input-wrap">
         <Search size={20} />
         <input
-          autoFocus
+          data-dialog-initial-focus
           aria-label="Search cities or countries"
           placeholder="Search a city or country…"
           value={query}
