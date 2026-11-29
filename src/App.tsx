@@ -1,435 +1,158 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  Check,
-  Gift,
-  Globe2,
-  Link,
-  Settings2,
-  Share2,
-  Stamp,
-  Trees,
-  Volume2,
-  VolumeX,
-  WifiOff,
-} from "lucide-react";
-import Tracker from "./components/Tracker";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { LocateFixed, Minus, Plus, Search, X, Play } from "lucide-react";
+import { useMissionClock } from "./components/useMission";
 import SearchDialog from "./components/SearchDialog";
-import Modal from "./components/Modal";
-import PaperIcon from "./components/PaperIcon";
-import {
-  parseLocationHash,
-  clearRehearsalFromHash,
-  type AppView,
-} from "./core/navigation";
-import { useMissionClock, useStoredSetting } from "./components/useMission";
-import { useAmbient } from "./components/useAmbient";
-import {
-  CITIES,
-  RETURN_TIME,
-  SEASON,
-  WAYPOINTS,
-  type City,
-} from "./core/mission";
+import { deriveMission, formatCityTime, getCityStatus, LAUNCH_TIME, type City } from "./core/mission";
+import { parseLocationHash, clearRehearsalFromHash } from "./core/navigation";
+import { clampMapZoom, MAP_ZOOM_STEP, MIN_MAP_ZOOM, MAX_MAP_ZOOM } from "./renderers/zoom";
 
-const Village = lazy(() => import("./features/Village"));
-const Passport = lazy(() => import("./features/Passport"));
-const Arcade = lazy(() => import("./features/Arcade"));
-const navigation = [
-  { id: "track" as const, label: "Santa", icon: Globe2 },
-  { id: "village" as const, label: "Village", icon: Trees },
-  { id: "arcade" as const, label: "Gift Sort", icon: Gift },
-  { id: "passport" as const, label: "Stamps", icon: Stamp },
-];
-const SOURCE = "https://github.com/dovvnloading/North-Pole-GPS";
-const boolean = (value: unknown): value is boolean =>
-  typeof value === "boolean";
-const graphicsValue = (value: unknown): value is "3d" | "2d" =>
-  value === "3d" || value === "2d";
-const systemMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const readLocation = () => parseLocationHash(window.location.hash);
+const Globe = lazy(() => import("./renderers/Globe"));
+
+function countdown(now: number) {
+  const minutes = Math.max(0, Math.ceil((LAUNCH_TIME - now) / 60_000));
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor(minutes / 60) % 24;
+  return `${days}d ${hours}h ${minutes % 60}m`;
+}
 
 export default function App() {
   const clock = useMissionClock();
   const clockRef = useRef(clock);
   clockRef.current = clock;
-  const [view, setView] = useState<AppView>(() => readLocation().view);
-  const [selectedCity, setSelectedCity] = useState<City | null>(
-    () => readLocation().city,
-  );
+  const [city, setCity] = useState<City | null>(() => parseLocationHash(window.location.hash).city);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const [tv, setTv] = useState(false);
-  const [toast, setToast] = useState("");
-  const [shareLink, setShareLink] = useState("");
-  const [offline, setOffline] = useState(!navigator.onLine);
-  const [graphics, setGraphics] = useStoredSetting<"3d" | "2d">(
-    "graphics",
-    "3d",
-    graphicsValue,
-  );
-  const [reducedMotion, setReducedMotion] = useStoredSetting(
-    "reducedMotion",
-    systemMotion(),
-    boolean,
-  );
-  const sound = useAmbient();
-  const visitedCityIds = useMemo(
-    () =>
-      WAYPOINTS.filter((city) => city.departure <= clock.epoch).map(
-        (city) => city.id,
-      ),
-    [clock.epoch],
-  );
+  const [follow, setFollow] = useState(!city);
+  const [zoom, setZoom] = useState(1);
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const mission = useMemo(() => deriveMission(clock.epoch), [clock.epoch]);
+  const preview = clock.mode === "rehearsal";
+  const flying = mission.phase === "flight";
+  const before = clock.epoch < LAUNCH_TIME;
+  const location = flying
+    ? mission.current
+      ? `Santa is in ${mission.current.name}`
+      : `Flying to ${mission.next?.name ?? "the North Pole"}`
+    : before ? "Santa is at the North Pole" : "Santa is back home";
+  const cityStatus = city ? getCityStatus(city.id, clock.epoch) : null;
 
   useEffect(() => {
-    const apply = (focus: boolean) => {
-      const route = readLocation();
-      setView(route.view);
-      setTv(false);
-      if (route.city) setSelectedCity(route.city);
-      if (route.rehearsalTime !== null)
+    const apply = () => {
+      const route = parseLocationHash(window.location.hash);
+      setCity(route.city);
+      setFollow(!route.city);
+      if (route.rehearsalTime !== null) {
+        clockRef.current.changeSpeed(600);
         clockRef.current.startRehearsal(route.rehearsalTime);
-      if (focus)
-        window.requestAnimationFrame(() => {
-          window.scrollTo({ top: 0, behavior: "instant" });
-          document
-            .getElementById("main-content")
-            ?.focus({ preventScroll: true });
-        });
+      } else {
+        clockRef.current.returnToCurrent();
+      }
+      // Old activity URLs now resolve to the tracker, including their query.
+      const hash = window.location.hash;
+      const query = hash.indexOf("?");
+      if (hash && hash.split("?")[0] !== "#/track") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + "#/track" + (query < 0 ? "" : hash.slice(query)));
+      }
     };
-    const changed = () => apply(true);
-    apply(false);
-    window.addEventListener("hashchange", changed);
-    return () => window.removeEventListener("hashchange", changed);
+    apply();
+    window.addEventListener("hashchange", apply);
+    return () => window.removeEventListener("hashchange", apply);
   }, []);
+
   useEffect(() => {
-    document.title = `${navigation.find((item) => item.id === view)?.label} · SleighSignal`;
-  }, [view]);
-  useEffect(() => {
-    document.documentElement.dataset.motion = reducedMotion
-      ? "reduced"
-      : "full";
-  }, [reducedMotion]);
-  useEffect(() => {
-    const update = () => setOffline(!navigator.onLine);
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
   }, []);
+
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
-      const typing = target.closest(
-        'input, textarea, select, [contenteditable="true"], dialog',
-      );
-      if (
-        event.key === "/" &&
-        !typing &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey
-      ) {
-        event.preventDefault();
-        setSearchOpen(true);
-      }
-      if (event.key === "Escape" && !document.querySelector("dialog[open]"))
-        setTv(false);
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey ||
+          (event.target instanceof Element && event.target.closest("input, textarea, select, dialog, [contenteditable]"))) return;
+      event.preventDefault();
+      setSearchOpen(true);
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
   }, []);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(""), 3500);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
-  const navigate = (next: AppView) => {
-    setTv(false);
-    setView(next);
-    if (window.location.hash !== `#/${next}`) window.location.hash = `/${next}`;
-    window.scrollTo({ top: 0, behavior: "instant" });
+  const findSanta = () => {
+    setCity(null);
+    setFollow(true);
   };
-  const selectCity = (city: City) => {
-    setSelectedCity(city);
+  const selectCity = (selected: City) => {
+    setFollow(false);
+    setCity(selected);
     setSearchOpen(false);
-    navigate("track");
   };
-  const rehearse = () => {
-    setSelectedCity(null);
-    clock.startRehearsal();
-    navigate("track");
-  };
-  const practiceVisit = (city: City) => {
-    const stop = WAYPOINTS.find((item) => item.id === city.id);
-    if (!stop) return;
-    clock.startRehearsal(Math.min(stop.departure + 1, RETURN_TIME));
-    // Stay in the passport and keep its dialog open so the stamp is one click away.
-  };
-  const returnToToday = () => {
-    clock.returnToCurrent();
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${window.location.search}${clearRehearsalFromHash(window.location.hash)}`,
-    );
-  };
-  const share = async () => {
-    const url = new URL(window.location.pathname, window.location.origin);
-    const params = new URLSearchParams();
-    if (view === "track" && selectedCity) params.set("city", selectedCity.id);
-    if (clock.mode === "rehearsal") {
-      params.set("mode", "rehearsal");
-      params.set("t", String(Math.round(clock.epoch)));
-    }
-    url.hash = `/${view}${params.size ? `?${params}` : ""}`;
-    try {
-      await navigator.clipboard.writeText(url.href);
-      setToast("Link copied");
-    } catch {
-      setShareLink(url.href);
+  const togglePreview = () => {
+    findSanta();
+    if (preview) {
+      clock.returnToCurrent();
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + clearRehearsalFromHash(window.location.hash));
+    } else {
+      clock.changeSpeed(600);
+      clock.startRehearsal(LAUNCH_TIME);
     }
   };
 
   return (
-    <div className={`app-shell${tv ? " is-tv" : ""}`}>
-      <a
-        className="skip-link"
-        href="#main-content"
-        onClick={(event) => {
-          event.preventDefault();
-          document.getElementById("main-content")?.focus();
-        }}
-      >
-        Skip to content
-      </a>
-      {!tv && (
-        <header className="site-header">
-          <a className="brand" href="#/track" aria-label="SleighSignal home">
-            <PaperIcon name="sleigh" size={34} />
-            <strong>SleighSignal</strong>
-          </a>
-          <nav className="main-nav" aria-label="Main navigation">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              return (
-                <a
-                  key={item.id}
-                  href={`#/${item.id}`}
-                  className={view === item.id ? "active" : ""}
-                  aria-current={view === item.id ? "page" : undefined}
-                >
-                  <Icon size={19} />
-                  <span>{item.label}</span>
-                </a>
-              );
-            })}
-          </nav>
-          <div className="header-actions">
-            <button
-              className="icon-button"
-              onClick={() => void sound.toggle()}
-              aria-label={sound.enabled ? "Turn sound off" : "Turn sound on"}
-              title={sound.enabled ? "Sound on" : "Sound off"}
-              aria-pressed={sound.enabled}
-            >
-              {sound.enabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
-            </button>
-            <button
-              className="icon-button"
-              onClick={() => setSettingsOpen(true)}
-              aria-label="Open settings"
-              title="Settings"
-              aria-haspopup="dialog"
-            >
-              <Settings2 size={20} />
-            </button>
-          </div>
-        </header>
-      )}
-      {offline && (
-        <div className="offline-banner" role="status">
-          <WifiOff size={16} /> Offline. Your loaded activities still work.
-        </div>
-      )}
-      <main className="main-content" id="main-content" tabIndex={-1}>
-        <Suspense
-          fallback={
-            <div className="view-loading" role="status">
-              Loading…
-            </div>
-          }
-        >
-          {view === "track" && (
-            <Tracker
-              clock={{ ...clock, returnToCurrent: returnToToday }}
-              selectedCity={selectedCity}
-              onSelectCity={setSelectedCity}
-              onSearch={() => setSearchOpen(true)}
-              reducedMotion={reducedMotion}
-              graphics={graphics}
-              onGraphicsChange={setGraphics}
-              onTv={() => setTv((value) => !value)}
-              tv={tv}
-            />
-          )}
-          {view === "village" && (
-            <Village
-              onOpenArcade={() => navigate("arcade")}
-              onRehearsal={rehearse}
-            />
-          )}
-          {view === "passport" && (
-            <Passport
-              cities={CITIES}
-              visitedCityIds={visitedCityIds}
-              onSelectCity={selectCity}
-              onPracticeVisit={practiceVisit}
-              epoch={clock.epoch}
-              mode={clock.mode}
-            />
-          )}
-          {view === "arcade" && <Arcade />}
+    <main className="tracker" aria-label="Santa tracker">
+      <div className="globe-stage">
+        <Suspense fallback={<div className="globe-loading" role="status">Loading globe…</div>}>
+          <Globe
+            mission={mission}
+            epoch={clock.epoch}
+            selectedCity={city}
+            onSelectCity={selectCity}
+            mode="3d"
+            follow={follow}
+            onFollowChange={setFollow}
+            reducedMotion={reducedMotion}
+            showRoute={false}
+            zoom={zoom}
+            onZoomChange={setZoom}
+            playbackRate={preview ? (clock.playing ? clock.speed : 0) : 1}
+          />
         </Suspense>
-      </main>
-      {searchOpen && (
-        <SearchDialog
-          onClose={() => setSearchOpen(false)}
-          onSelect={selectCity}
-          epoch={clock.epoch}
-        />
-      )}
-      {settingsOpen && (
-        <Modal title="Settings" onClose={() => setSettingsOpen(false)}>
-          <div className="setting-row">
-            <strong>Map style</strong>
-            <div className="segmented" role="group" aria-label="Map style">
-              <button
-                aria-pressed={graphics === "3d"}
-                onClick={() => setGraphics("3d")}
-              >
-                Globe
-              </button>
-              <button
-                aria-pressed={graphics === "2d"}
-                onClick={() => setGraphics("2d")}
-              >
-                Map
-              </button>
+      </div>
+      <header className="tracker-status">
+        <h1>{location}</h1>
+        {before && <p className="countdown">Departs in <strong>{countdown(clock.now)}</strong></p>}
+        {preview ? (
+          <button className="preview-button active" onClick={togglePreview}><X size={16} /> End preview</button>
+        ) : (
+          <>
+            {flying && <p className="mission-note">Simulated flight</p>}
+            {!flying && <button className="preview-button" onClick={togglePreview}><Play size={16} fill="currentColor" /> {before ? "Preview flight" : "Replay flight"}</button>}
+          </>
+        )}
+      </header>
+      <button className="world-search" onClick={() => setSearchOpen(true)} aria-haspopup="dialog" title="Find a city (/)">
+        <Search size={20} /> Find a city
+      </button>
+      {city && cityStatus && (
+        <aside className="city-panel" aria-label="Selected city">
+          <button className="icon-button city-close" onClick={() => setCity(null)} aria-label="Close city"><X size={19} /></button>
+          <h2>{city.name}</h2>
+          <p>{city.country}</p>
+          {cityStatus.state === "current" ? <strong>Santa is here</strong> : cityStatus.arrival !== null ? (
+            <div className="city-arrival">
+              <span>{cityStatus.state === "visited" ? "Visited" : "Planned arrival"}</span>
+              <strong>{formatCityTime(cityStatus.arrival, city, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}</strong>
+              <small>Local time · simulated</small>
             </div>
-          </div>
-          <div className="setting-row">
-            <strong>Reduce motion</strong>
-            <button
-              className={`switch${reducedMotion ? " active" : ""}`}
-              role="switch"
-              aria-checked={reducedMotion}
-              aria-label="Reduce motion"
-              onClick={() => setReducedMotion((value) => !value)}
-            >
-              <span />
-            </button>
-          </div>
-          <div className="setting-row">
-            <strong>Sound</strong>
-            <button
-              className={`switch${sound.enabled ? " active" : ""}`}
-              role="switch"
-              aria-checked={sound.enabled}
-              aria-label="Sound"
-              onClick={() => void sound.toggle()}
-            >
-              <span />
-            </button>
-          </div>
-          {clock.mode === "rehearsal" && (
-            <div className="setting-row">
-              <strong>Practice flight</strong>
-              <button
-                className="button secondary compact"
-                onClick={returnToToday}
-              >
-                Back to today
-              </button>
-            </div>
-          )}
-          <div className="settings-links">
-            <button onClick={() => void share()}>
-              <Share2 size={17} /> Share
-            </button>
-            <button
-              onClick={() => {
-                setSettingsOpen(false);
-                setAboutOpen(true);
-              }}
-            >
-              About <ArrowUpRight size={16} />
-            </button>
-            <button
-              onClick={() => {
-                setGraphics("3d");
-                setReducedMotion(systemMotion());
-                if (sound.enabled) void sound.toggle();
-                setToast("Preferences reset");
-              }}
-            >
-              Reset preferences
-            </button>
-          </div>
-        </Modal>
+          ) : <p>Not on the route.</p>}
+        </aside>
       )}
-      {aboutOpen && (
-        <Modal title="About SleighSignal" onClose={() => setAboutOpen(false)}>
-          <div className="about-copy">
-            <p>
-              A fictional Christmas journey for {SEASON}. Santa’s position and
-              arrival times follow an authored schedule, not a GPS feed.
-            </p>
-            <p>
-              No accounts, ads, analytics or location requests. Preferences and
-              stamps stay in this browser. Hosting is provided by GitHub Pages.
-            </p>
-            <p>
-              Original illustrations and sound, with geography from Natural
-              Earth. Independent of NORAD and Google.
-            </p>
-          </div>
-          <a
-            className="button secondary full-width"
-            href={SOURCE}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Source & credits <ArrowUpRight size={16} />
-          </a>
-        </Modal>
-      )}
-      {shareLink && (
-        <Modal title="Share" onClose={() => setShareLink("")}>
-          <label className="share-link-field">
-            <Link size={18} />
-            <input
-              data-dialog-initial-focus
-              aria-label="Link to copy"
-              readOnly
-              value={shareLink}
-              onFocus={(event) => event.target.select()}
-            />
-          </label>
-        </Modal>
-      )}
-      {toast && (
-        <div className="toast" role="status">
-          <Check size={18} />
-          {toast}
+      <div className="map-controls" aria-label="Map controls">
+        <button className="locate-button" onClick={findSanta} aria-pressed={follow}><LocateFixed size={20} /> Find Santa</button>
+        <div className="zoom-controls" role="group" aria-label="Zoom">
+          <button className="icon-button" title="Zoom out" aria-label="Zoom out" disabled={zoom <= MIN_MAP_ZOOM} onClick={() => setZoom(v => clampMapZoom(v - MAP_ZOOM_STEP))}><Minus size={21} /></button>
+          <button className="icon-button" title="Zoom in" aria-label="Zoom in" disabled={zoom >= MAX_MAP_ZOOM} onClick={() => setZoom(v => clampMapZoom(v + MAP_ZOOM_STEP))}><Plus size={21} /></button>
         </div>
-      )}
-    </div>
+      </div>
+      {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} onSelect={selectCity} epoch={clock.epoch} />}
+    </main>
   );
 }
