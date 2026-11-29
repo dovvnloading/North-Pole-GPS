@@ -222,7 +222,8 @@ export function createEarthScene(
   scene.add(selectedRing);
 
   let disposed = false;
-  let frame = 0;
+  let frame: number | null = null;
+  let inViewport = typeof IntersectionObserver === "undefined";
   let width = 1;
   let height = 1;
   let canvasOffsetTop = 0;
@@ -388,10 +389,26 @@ export function createEarthScene(
     return mission;
   }
 
-  function render(time: number) {
+  function syncAnimation() {
     if (disposed) return;
+    if (!inViewport || document.hidden) {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      return;
+    }
+    if (frame === null) {
+      // Resume from the latest semantic snapshot, without extrapolating an
+      // old animation anchor across a hidden tab or an offscreen atlas.
+      lastEpoch = Number.NaN;
+      previousFrame = 0;
+      frame = requestAnimationFrame(render);
+    }
+  }
+
+  function render(time: number) {
+    frame = null;
+    if (disposed || !inViewport || document.hidden) return;
     frame = requestAnimationFrame(render);
-    if (document.hidden) return;
     // A stable 30fps ceiling on small screens protects phones and laptop batteries.
     const minFrame = width < 600 ? 32 : 15;
     if (time - previousFrame < minFrame) return;
@@ -483,11 +500,24 @@ export function createEarthScene(
     label.style.opacity = visible ? "1" : "0";
     label.style.transform = `translate(${canvasOffsetLeft + Math.min(width - 175, Math.max(8, (projection.x * 0.5 + 0.5) * width + 32))}px, ${canvasOffsetTop + Math.max(8, (-projection.y * 0.5 + 0.5) * height - 24)}px)`;
   }
-  frame = requestAnimationFrame(render);
+  // The globe can sit below a long illustrated welcome. Suspend its entire
+  // frame loop while offscreen, then draw again as soon as it is visible.
+  const visibilityObserver =
+    typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver(([entry]) => {
+          inViewport = entry.isIntersecting;
+          syncAnimation();
+        });
+  visibilityObserver?.observe(container);
+  document.addEventListener("visibilitychange", syncAnimation);
+  syncAnimation();
 
   return () => {
     disposed = true;
-    cancelAnimationFrame(frame);
+    if (frame !== null) cancelAnimationFrame(frame);
+    visibilityObserver?.disconnect();
+    document.removeEventListener("visibilitychange", syncAnimation);
     observer.disconnect();
     controls.removeEventListener("start", manualControl);
     controls.dispose();
