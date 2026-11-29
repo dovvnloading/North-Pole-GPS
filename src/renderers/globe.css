@@ -1,0 +1,244 @@
+.earth-view {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.earth-ambience {
+  position: absolute;
+  inset: 8% 6%;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(60, 117, 147, 0.13),
+    transparent 60%
+  );
+}
+.earth-canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.earth-canvas:active {
+  cursor: grabbing;
+}
+.earth-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline-offset: -4px;
+}
+.earth-canvas canvas:focus-visible,
+.lite-map svg:focus-visible {
+  outline: 2px solid #9ddfc2;
+  border-radius: 8px;
+}
+.earth-orbit {
+  position: absolute;
+  border: 1px solid rgba(171, 201, 211, 0.075);
+  width: min(77%, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.earth-orbit--outer {
+  width: min(87%, 660px);
+  border-style: dashed;
+  z-index: -1;
+}
+.earth-orbit span {
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  transform: translateX(-50%);
+  font:
+    9px "Space Grotesk Variable",
+    monospace;
+  letter-spacing: 2px;
+  color: #6d8793;
+}
+.earth-orbit i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #a9c1ba;
+  top: 50%;
+  left: -3px;
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.earth-sleigh-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  display: flex;
+  gap: 4px;
+  flex-direction: column;
+  pointer-events: none;
+  width: max-content;
+  max-width: 200px;
+  filter: drop-shadow(0 2px 5px #061119);
+  transition: opacity 0.2s;
+}
+.earth-sleigh-label > span:last-child {
+  color: #b7c4c5;
+  font-size: 10px;
+  letter-spacing: 0.01em;
+}
+.earth-sleigh-callsign {
+  font:
+    10px "Space Grotesk Variable",
+    monospace;
+  letter-spacing: 1.7px;
+  color: #f4d4a1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.earth-sleigh-callsign i {
+  width: 4px;
+  height: 4px;
+  background: #f4d4a1;
+  border-radius: 100%;
+  box-shadow: 0 0 9px #e9bd7177;
+}
+.lite-map {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.lite-map svg {
+  width: 100%;
+  max-height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.lite-map svg:active {
+  cursor: grabbing;
+}
+.lite-city {
+  cursor: pointer;
+}
+.lite-city:hover > circle:last-of-type {
+  fill: #b7f2d2;
+  opacity: 1;
+  r: 3;
+}
+.lite-label {
+  fill: #d5eee2;
+  font:
+    11px "Inter Variable",
+    sans-serif;
+  paint-order: stroke;
+  stroke: #122b35;
+  stroke-width: 3px;
+}
+.lite-santa text {
+  fill: #fce4b4;
+  font:
+    9px "Space Grotesk Variable",
+    monospace;
+  letter-spacing: 1.4px;
+  paint-order: stroke;
+  stroke: #102633;
+  stroke-width: 3px;
+}
+.map-projection-label {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+  font:
+    9px "Space Grotesk Variable",
+    monospace;
+  letter-spacing: 2px;
+  color: #78919a;
+  white-space: nowrap;
+}
+.map-fallback-note {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 5px;
+  color: #b4cbd2;
+  font-size: 10px;
+  background: #0c202ccc;
+  width: max-content;
+  max-width: 90%;
+  text-align: center;
+}
+.lite-map--radar {
+  filter: saturate(0.65);
+}
+.radar-sweep {
+  position: absolute;
+  width: 55%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 100%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 285deg,
+    rgba(111, 230, 180, 0.09) 355deg,
+    rgba(111, 230, 180, 0.25) 360deg
+  );
+  animation: radar-orbit 12s linear infinite;
+}
+@keyframes radar-orbit {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+.earth-view--still .radar-sweep {
+  animation: none;
+  opacity: 0.4;
+}
+@media (max-width: 650px) {
+  .earth-view {
+    min-height: 270px;
+  }
+  .earth-sleigh-label > span:last-child {
+    display: none;
+  }
+  .earth-sleigh-callsign {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .earth-orbit--outer {
+    width: 82%;
+  }
+  .map-projection-label {
+    font-size: 7px;
+    letter-spacing: 1.5px;
+    bottom: 13%;
+  }
+  .map-fallback-note {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep {
+    animation: none;
+  }
+  .earth-sleigh-label {
+    transition: none;
+  }
+}
