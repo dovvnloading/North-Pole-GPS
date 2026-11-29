@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
 import { ArrowUpRight, MapPin, Search, X } from "lucide-react";
 import Modal from "./Modal";
-import { CITIES, formatCityTime, type City } from "../core/mission";
-
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase();
+import {
+  CITIES,
+  formatCityTime,
+  searchCities,
+  type City,
+} from "../core/mission";
 
 export default function SearchDialog({
   onClose,
@@ -20,14 +19,12 @@ export default function SearchDialog({
 }) {
   const [query, setQuery] = useState("");
   const matches = useMemo(() => {
-    const text = normalize(query.trim());
+    const text = query.trim();
     if (!text)
       return ["London", "New York", "Tokyo", "Sydney", "Reykjavík", "Cape Town"]
         .map((name) => CITIES.find((c) => c.name === name))
         .filter((c): c is City => !!c);
-    return CITIES.filter((c) =>
-      normalize(`${c.name} ${c.country} ${c.region}`).includes(text),
-    ).slice(0, 40);
+    return searchCities(text, 40);
   }, [query]);
   return (
     <Modal title="Find your place in the story" onClose={onClose}>
@@ -54,7 +51,7 @@ export default function SearchDialog({
           </button>
         )}
       </div>
-      <div className="search-label eyebrow">
+      <div className="search-label eyebrow" role="status" aria-atomic="true">
         {query
           ? `${matches.length}${matches.length === 40 ? "+" : ""} matching ${matches.length === 1 ? "place" : "places"}`
           : "Where shall we go?"}

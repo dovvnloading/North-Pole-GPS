@@ -54,15 +54,15 @@
 @layer base {
   :root {
     color-scheme: light;
-    --bg: #fbf4e5;
+    --bg: #f8f3e8;
     --surface: #fffaf0;
-    --border: #d8c8ac;
-    --text: #443629;
-    --muted: #74644f;
-    --mint: #315a46;
-    --gold: #d6a34b;
-    --red: #b84637;
-    --forest: #315a46;
+    --border: #d5cdbb;
+    --text: #293f34;
+    --muted: #687163;
+    --mint: #284b40;
+    --gold: #c8a25d;
+    --red: #a64737;
+    --forest: #284b40;
     --paper: #fffaf0;
     --font-sans: "Nunito Sans Variable", "Trebuchet MS", sans-serif;
     --font-display: "Fraunces Variable", Georgia, serif;
@@ -322,115 +322,6 @@
   letter-spacing: 0.04em;
   color: var(--forest);
 }
-.storybook-hero {
-  display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  align-items: center;
-  gap: 5px;
-  padding: 68px 0 74px;
-  min-height: 650px;
-}
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  padding-left: 16px;
-}
-.hero-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--forest);
-  font-size: 15px;
-  font-weight: 750;
-  margin-bottom: 22px;
-}
-.hero-kicker > span {
-  color: var(--gold);
-  font-size: 27px;
-}
-.hero-copy h1 {
-  font-size: clamp(58px, 5.9vw, 87px);
-  line-height: 1.06;
-  letter-spacing: -3.4px;
-  font-weight: 650;
-}
-.hero-copy h1 em {
-  color: var(--red);
-  position: relative;
-  font-weight: 600;
-}
-.hero-copy h1 em::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  right: 0;
-  bottom: -8px;
-  height: 8px;
-  border-bottom: 3px solid #d59875;
-  border-radius: 50%;
-  transform: rotate(-2deg);
-}
-.hero-copy > p {
-  font-size: 18px;
-  max-width: 440px;
-  line-height: 1.7;
-  margin-top: 28px;
-}
-.hero-buttons {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  margin-top: 28px;
-}
-.hero-buttons .button {
-  padding-left: 18px;
-  padding-right: 18px;
-  white-space: nowrap;
-}
-.hero-art {
-  position: relative;
-  padding: 12px 0 26px;
-}
-.hero-art img {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 16px 9px #5a342c0c);
-}
-.paper-caption {
-  position: absolute;
-  left: 23%;
-  bottom: 8px;
-  padding: 10px 17px;
-  background: #fffbef;
-  border: 1px solid #e0cbae;
-  box-shadow: 2px 3px 0 #c6a57726;
-  transform: rotate(-3deg);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-style: italic;
-  color: #7c563d;
-  white-space: nowrap;
-}
-.paper-caption span {
-  color: var(--red);
-  margin-right: 7px;
-}
-.hero-star {
-  position: absolute;
-  color: #cba35a;
-  z-index: -1;
-}
-.star-one {
-  font-size: 58px;
-  left: 2%;
-  top: 1%;
-  transform: rotate(9deg);
-}
-.star-two {
-  font-size: 46px;
-  right: 3%;
-  top: -1%;
-}
 .countdown {
   display: flex;
   gap: 16px;
@@ -621,18 +512,6 @@
   color: var(--forest);
   font-family: var(--font-display);
   font-size: 21px;
-}
-.atlas-flourish {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-3deg);
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-style: italic;
-  color: #837a61;
-  white-space: nowrap;
-  pointer-events: none;
 }
 .atlas-controls {
   display: flex;
@@ -965,11 +844,6 @@
 .discovery-card:hover {
   transform: translateY(-6px) rotate(0);
   box-shadow: 4px 9px 0 #d6c7a9;
-}
-.discovery-drawing {
-  width: 100%;
-  height: 170px;
-  margin-bottom: 13px;
 }
 .discovery-number {
   position: absolute;
@@ -1510,33 +1384,6 @@
   .main-content {
     padding: 0 30px;
   }
-  .storybook-hero {
-    padding: 50px 0 65px;
-    min-height: 580px;
-    grid-template-columns: 1fr 1fr;
-  }
-  .hero-copy {
-    padding-left: 0;
-  }
-  .hero-copy h1 {
-    font-size: clamp(58px, 6.3vw, 77px);
-  }
-  .hero-copy > p {
-    font-size: 16px;
-  }
-  .hero-buttons {
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .hero-buttons .button {
-    font-size: 14px;
-    min-height: 50px;
-    padding: 12px 15px;
-  }
-  .paper-caption {
-    font-size: 12px;
-    left: 17%;
-  }
   .atlas-board {
     grid-template-columns: minmax(0, 1fr) 290px;
   }
@@ -1565,9 +1412,6 @@
   .discovery-card {
     padding: 9px 23px 25px;
   }
-  .discovery-drawing {
-    height: 145px;
-  }
   .discovery-card h3 {
     font-size: 23px;
   }
@@ -1590,26 +1434,6 @@
   }
   .main-content {
     padding: 0 25px;
-  }
-  .hero-copy h1 {
-    font-size: 62px;
-    letter-spacing: -2.5px;
-  }
-  .hero-kicker {
-    font-size: 13px;
-    margin-bottom: 16px;
-  }
-  .hero-copy > p {
-    margin-top: 24px;
-  }
-  .hero-art {
-    align-self: center;
-  }
-  .paper-caption {
-    font-size: 11px;
-    padding: 8px 11px;
-    left: 10%;
-    bottom: 15px;
   }
   .countdown {
     gap: 12px;
@@ -1720,9 +1544,6 @@
   .discovery-link {
     font-size: 12px;
   }
-  .discovery-drawing {
-    height: 130px;
-  }
   .site-footer {
     margin-bottom: 85px;
     flex-direction: column;
@@ -1812,72 +1633,8 @@
   .settings-button {
     border: 0;
   }
-  .storybook-hero {
-    display: flex;
-    flex-direction: column;
-    padding: 30px 0 55px;
-    min-height: 0;
-    text-align: center;
-    gap: 15px;
-  }
-  .hero-copy {
-    display: contents;
-  }
-  .hero-kicker {
-    order: 0;
-    font-size: 13px;
-    margin: 0;
-    justify-content: center;
-    gap: 7px;
-  }
-  .hero-kicker > span {
-    font-size: 23px;
-  }
-  .hero-copy h1 {
-    order: 1;
-    font-size: clamp(50px, 12.9vw, 72px);
-    letter-spacing: -2.7px;
-  }
-  .hero-copy > p {
-    order: 3;
-    margin: 0;
-    max-width: 350px;
-    font-size: 16px;
-  }
   .desktop-break {
     display: none;
-  }
-  .hero-art {
-    order: 2;
-    max-width: 470px;
-    width: 100%;
-    padding: 4px 0 18px;
-    margin: 0 0 4px;
-  }
-  .hero-art img {
-    max-height: 315px;
-    object-fit: contain;
-  }
-  .paper-caption {
-    font-size: 12px;
-    bottom: 3px;
-    left: 50%;
-    transform: translateX(-50%) rotate(-3deg);
-    padding: 7px 13px;
-  }
-  .hero-star {
-    display: none;
-  }
-  .hero-buttons {
-    order: 4;
-    margin-top: 8px;
-    justify-content: center;
-    width: 100%;
-  }
-  .hero-buttons .button {
-    font-size: 15px;
-    min-height: 52px;
-    padding: 12px 16px;
   }
   .countdown {
     order: 5;
@@ -1934,10 +1691,6 @@
   }
   .globe-stage {
     height: 360px;
-  }
-  .atlas-flourish {
-    font-size: 11px;
-    bottom: 9px;
   }
   .atlas-controls {
     flex-wrap: wrap;
@@ -2087,10 +1840,6 @@
     font-size: 15px;
     margin-bottom: 18px;
   }
-  .discovery-drawing {
-    height: 180px;
-    margin-bottom: 5px;
-  }
   .discovery-link {
     font-size: 15px;
     padding-top: 17px;
@@ -2224,20 +1973,6 @@
   .main-content {
     padding: 0 16px;
   }
-  .hero-buttons {
-    flex-direction: column;
-    padding: 0 13px;
-  }
-  .hero-buttons .button {
-    width: 100%;
-  }
-  .hero-copy h1 {
-    font-size: 52px;
-  }
-  .hero-copy > p {
-    font-size: 15px;
-    padding: 0 4px;
-  }
   .countdown {
     gap: 12px;
   }
@@ -2250,9 +1985,6 @@
   .countdown-label {
     font-size: 12px;
     max-width: 65px;
-  }
-  .paper-caption {
-    font-size: 10px;
   }
   .globe-stage {
     height: 310px;

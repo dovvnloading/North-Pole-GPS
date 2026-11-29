@@ -13,7 +13,7 @@ This document describes the implementation introduced after the planning bluepri
 | Mission engine | `src/core/mission.ts`                                    | UTC schedule, phases, deterministic spherical position, delivery counts, city status, search and recent dispatches. |
 | Clock adapter  | `src/components/useMission.ts`                           | Current device time and independent rehearsal cursor, play/pause, speed and seeking.                                |
 | Tracker        | `src/components/Tracker.tsx`                             | Mission status, countdown, timeline, route controls and search entry points.                                        |
-| 3D rendering   | `src/renderers/earth-scene.ts`                           | Persistent WebGL2 toy globe, camera controls, painted land, city points, optional route and sleigh.                            |
+| 3D rendering   | `src/renderers/earth-scene.ts`                           | Persistent WebGL2 toy globe, camera controls, painted land, city points, optional route and sleigh.                 |
 | Map fallback   | `src/renderers/LiteMap.tsx`                              | Local SVG geographic projection, route, city selection, keyboard/drag controls and radar treatment.                 |
 | Artwork        | `src/renderers/textures.ts`, `src/features/`             | Original code-generated terrain styling, sleigh, village, city cards and game illustrations.                        |
 | Experiences    | `src/features/Village.tsx`, `Passport.tsx`, `Arcade.tsx` | Interactive village, collectible city stamps and a complete Gift Sort game.                                         |
@@ -83,17 +83,17 @@ These are release checks, not statements that all devices or assistive technolog
 
 The initial implementation was verified on the published GitHub Pages site in a connected desktop Chrome browser. Responsive checks used 390 × 844 and 320 × 740 CSS-pixel viewports; these are browser layout checks, not physical-phone testing.
 
-| Scenario | Observed result |
-| --- | --- |
-| Production boot | Project-path assets loaded, the 3D Earth rendered, and the current-date countdown appeared. |
-| Flight rehearsal | Start, pause, city-arrival jump, end-of-timeline seeking, restart at takeoff and return to current time worked. |
-| Geographic views | 3D Earth, 2D map, radar, city selection and Follow Santa responded. Television view exited with Escape. |
-| City search | New York resolved to its city detail and local estimated arrival. Flight-plan filtering found Tokyo and started its rehearsal. |
-| Passport | A visited Sydney stamp was collected in rehearsal, the collection filter showed it, and Escape restored focus to the originating city card. Returning to current time showed the separate current collection. |
-| Village | Landmark selection updated the field notes; Polar Post exposed greeting and postcard-download controls and handled the download action. |
-| Gift Sort | A full twelve-parcel round completed with 1,200 points, a twelve-delivery streak and a persisted personal best. Keyboard delivery, pause, resume and game-focus restoration were exercised. |
-| Preferences | Distance selection, reduced-motion state, silent startup and preference reset were inspected. |
-| Runtime | No warnings or errors were reported by the browser console during this walkthrough. |
+| Scenario         | Observed result                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production boot  | Project-path assets loaded, the 3D Earth rendered, and the current-date countdown appeared.                                                                                                                   |
+| Flight rehearsal | Start, pause, city-arrival jump, end-of-timeline seeking, restart at takeoff and return to current time worked.                                                                                               |
+| Geographic views | 3D Earth, 2D map, radar, city selection and Follow Santa responded. Television view exited with Escape.                                                                                                       |
+| City search      | New York resolved to its city detail and local estimated arrival. Flight-plan filtering found Tokyo and started its rehearsal.                                                                                |
+| Passport         | A visited Sydney stamp was collected in rehearsal, the collection filter showed it, and Escape restored focus to the originating city card. Returning to current time showed the separate current collection. |
+| Village          | Landmark selection updated the field notes; Polar Post exposed greeting and postcard-download controls and handled the download action.                                                                       |
+| Gift Sort        | A full twelve-parcel round completed with 1,200 points, a twelve-delivery streak and a persisted personal best. Keyboard delivery, pause, resume and game-focus restoration were exercised.                   |
+| Preferences      | Distance selection, reduced-motion state, silent startup and preference reset were inspected.                                                                                                                 |
+| Runtime          | No warnings or errors were reported by the browser console during this walkthrough.                                                                                                                           |
 
 The phone-width review found two presentation issues: the Santa illustration could overlap its card copy, and a 320px body minimum caused a 15px overflow when desktop scrollbars reduced the content viewport. The follow-up polish keeps the illustration in document flow, removes that minimum and compacts the smallest header. It also explicitly focuses the search input after the native dialog opens.
 
@@ -123,11 +123,11 @@ Review Action updates before changing these pins. Production uses the Pages proj
 
 For rollback, revert the faulty source change with a reviewed commit on `main` and let the same workflow rebuild and republish. Verify both the application and its route revision after rollback. Do not force-push production history or move a branch under a running deployment.
 
-## 7. Storybook design reset
+## 7. Paper-world design makeover
 
-The visual redesign replaces the dark mission dashboard with a warm paper-and-illustration experience. The landing page has original Santa-and-Rudolph artwork and two primary actions. The atlas uses a painted toy globe and a postcard-style location story. Route lines are optional; practice playback appears only during a practice trip. Detailed stops and technical totals move into a searchable journey dialog. All four experiences share cream paper, cranberry red, pine green, tactile buttons, Fraunces headings and Nunito Sans text. See [design direction](DESIGN-RESET.md).
+The current makeover gives all four experiences a shared Christmas field-journal identity: seven original generated paper illustrations, twelve custom paper icons, a new masthead and welcome, a paper atlas, an illustrated village guide, geographic postcard collection, and a crafted workshop game. [The makeover notes](PAPER_WORLD_MAKEOVER.md) describe shipped changes, production measurements, and verification limits; [the art notes](PAPER-ART.md) record each complete prompt and asset source.
 
-The deterministic flight engine, arrival rules, sharing, local collections and accessibility behavior are retained. The existing browser review above describes the earlier visual release; the redesign PR records its own deployed visual and interaction review.
+The deterministic mission engine and separate current/rehearsal collections remain. Shared-route cleanup, forgiving city search, synchronized zoom, deferred globe mounting, offscreen rendering suspension, and richer local postcard downloads are included. The historical browser review above describes an earlier release. Browser QA for this branch is explicitly pending because the workspace preview relay was unavailable.
 
 ## 8. Scope beyond this release
 

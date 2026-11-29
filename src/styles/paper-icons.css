@@ -1,0 +1,14 @@
+.paper-icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  overflow: visible;
+  vertical-align: middle;
+  filter: drop-shadow(0 0.5px 0 rgb(64 47 29 / 12%));
+}
+
+@media (forced-colors: active) {
+  .paper-icon {
+    filter: none;
+    forced-color-adjust: none;
+  }
+}

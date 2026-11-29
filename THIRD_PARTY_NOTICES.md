@@ -5,11 +5,11 @@ SleighSignal's application source retains the repository's GNU AGPL version 3 li
 ## Geography and original assets
 
 - **Natural Earth:** the 1:110m land geometry used by the globe is public-domain map data, packaged in world-atlas 2.0.2. [Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/); [world-atlas data description](https://github.com/topojson/world-atlas). No remote tile server is used.
-- **Original graphics:** the sleigh sticker, painted Earth texture, village, postcards, gift illustrations, and paper interface treatments are original code-generated artwork in this repository. The painted globe uses decorative studio lighting, not satellite observations. The Santa-and-Rudolph hero illustration was created for this project with the built-in image-generation tool; its prompt is recorded in docs/DESIGN-RESET.md.
+- **Original graphics:** the painted Earth texture, map geometry treatments, twelve paper icons, and interface details are original code-generated artwork in this repository. Seven paper-collage illustrations were created for this project with the built-in image-generation tool; their prompts, dimensions, and provenance are recorded in [docs/PAPER-ART.md](docs/PAPER-ART.md). The painted globe uses decorative studio lighting, not satellite observations. Downloaded postcards combine this original artwork with the visitor’s chosen greeting.
 - **Mission catalog:** city-centre coordinates are hand-curated approximations. Route, gift totals, dispatches and stories are authored fiction. See [data provenance](src/core/DATA-NOTES.md) for IANA zone references and season-validation limits.
 - **Audio:** ambient tones are synthesized locally using Web Audio. No third-party recording or Christmas song is bundled.
 - **Fonts:** Nunito Sans and Fraunces are self-hosted using Fontsource's packaged Latin subsets. Their original font licenses are included below; the typefaces have not been renamed.
-- **Icons:** Lucide icons are distributed under their included ISC license. The package also includes the MIT notice for icons derived from Feather.
+- **Icons:** the custom paper icons in `src/components/PaperIcon.tsx` are original project artwork. Lucide utility icons are distributed under their included ISC license. The package also includes the MIT notice for icons derived from Feather.
 
 ## Runtime packages
 

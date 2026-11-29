@@ -1,22 +1,17 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  BookOpen,
   Check,
   Compass,
-  Gamepad2,
   Globe2,
   Headphones,
   Heart,
-  Info,
   Link,
   Map,
-  Search,
   Settings2,
   Share2,
   ShieldCheck,
   Sparkles,
-  Trees,
   Volume2,
   VolumeX,
   WifiOff,
@@ -24,45 +19,44 @@ import {
 import Tracker from "./components/Tracker";
 import SearchDialog from "./components/SearchDialog";
 import Modal from "./components/Modal";
+import PaperIcon from "./components/PaperIcon";
+import {
+  parseLocationHash,
+  clearRehearsalFromHash,
+  type AppView,
+} from "./core/navigation";
 import { useMissionClock, useStoredSetting } from "./components/useMission";
 import { useAmbient } from "./components/useAmbient";
-import {
-  CITIES,
-  LAUNCH_TIME,
-  RETURN_TIME,
-  SEASON,
-  WAYPOINTS,
-  type City,
-} from "./core/mission";
+import { CITIES, SEASON, WAYPOINTS, type City } from "./core/mission";
 
 const Village = lazy(() => import("./features/Village"));
 const Passport = lazy(() => import("./features/Passport"));
 const Arcade = lazy(() => import("./features/Arcade"));
-type View = "track" | "village" | "passport" | "arcade";
+type View = AppView;
 const navigation = [
   {
     id: "track" as const,
-    label: "Follow Santa",
-    mobile: "Santa",
-    icon: Compass,
+    label: "Track Santa",
+    mobile: "Track",
+    icon: "sleigh" as const,
   },
   {
     id: "village" as const,
-    label: "The North Pole",
+    label: "The village",
     mobile: "Village",
-    icon: Trees,
+    icon: "village" as const,
   },
   {
     id: "passport" as const,
-    label: "Your passport",
+    label: "Passport",
     mobile: "Passport",
-    icon: BookOpen,
+    icon: "passport" as const,
   },
   {
     id: "arcade" as const,
-    label: "Play a little",
-    mobile: "Games",
-    icon: Gamepad2,
+    label: "The workshop",
+    mobile: "Play",
+    icon: "gift" as const,
   },
 ];
 const SOURCE = "https://github.com/dovvnloading/North-Pole-GPS";
@@ -75,49 +69,13 @@ const unitsValue = (value: unknown): value is "km" | "mi" =>
 const systemMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function readLocation() {
-  const [path, search = ""] = window.location.hash
-    .replace(/^#\/?/, "")
-    .split("?");
-  const view = navigation.find((item) => item.id === path)?.id ?? "track";
-  const params = new URLSearchParams(search);
-  const city = CITIES.find((item) => item.id === params.get("city")) ?? null;
-  const rawTime = params.get("t");
-  const number =
-    rawTime === null || !/^\d{13}$/.test(rawTime) ? NaN : Number(rawTime);
-  const rehearsalTime =
-    params.get("mode") === "rehearsal" &&
-    Number.isSafeInteger(number) &&
-    number >= LAUNCH_TIME &&
-    number <= RETURN_TIME
-      ? number
-      : null;
-  return { view, city, rehearsalTime };
-}
+const readLocation = () => parseLocationHash(window.location.hash);
 
 function BrandMark() {
   return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" className="brand-mark">
-      <path d="M13 29C14 10 32 3 49 11l8 10-16-4-18 16Z" fill="#b94738" />
-      <circle cx="55" cy="21" r="7" fill="#fff9e9" stroke="#dcc9a7" />
-      <path
-        d="M14 29q18-9 36-2l-1 12-34 2Z"
-        fill="#fff9e9"
-        stroke="#dcc9a7"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M15 39q-5 21 16 23 25-4 20-26l-7 9-12-6-10 8Z"
-        fill="#fff9e9"
-        stroke="#dcc9a7"
-        strokeWidth="1.4"
-      />
-      <ellipse cx="33" cy="38" rx="14" ry="11" fill="#e9b38b" />
-      <circle cx="26" cy="36" r="1.5" fill="#493829" />
-      <circle cx="40" cy="36" r="1.5" fill="#493829" />
-      <ellipse cx="33" cy="41" rx="5" ry="3.5" fill="#ca7057" />
-      <path d="M32 44q-11-4-15 4 10 6 16-2 6 7 16 0-8-5-16-2Z" fill="#fff9e9" />
-    </svg>
+    <span className="brand-mark" aria-hidden="true">
+      <PaperIcon name="compass" size={38} />
+    </span>
   );
 }
 
@@ -241,6 +199,15 @@ export default function App() {
     clock.startRehearsal();
     navigate("track");
   };
+  const returnToToday = () => {
+    clock.returnToCurrent();
+    // A shared rehearsal must not silently resume after a reload.
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${window.location.search}${clearRehearsalFromHash(window.location.hash)}`,
+    );
+  };
   const resetPreferences = () => {
     setGraphics("3d");
     setReducedMotion(systemMotion());
@@ -278,50 +245,71 @@ export default function App() {
         Skip to the experience
       </a>
       {!tv && (
-        <header className="site-header">
-          <a className="brand" href="#/track" aria-label="SleighSignal home">
-            <BrandMark />
-            <span>
-              <strong>
-                SleighSignal<span className="brand-dot">.</span>
-              </strong>
-              <small>Christmas starts here</small>
+        <div className="site-masthead">
+          <div className="edition-line" aria-hidden="true">
+            <span>Special delivery from the North Pole</span>
+            <span className="edition-center">
+              A little magic. A whole wide world.
             </span>
-          </a>
-          <nav className="main-nav" aria-label="Main navigation">
-            {navigation.map((item) => (
-              <a
-                key={item.id}
-                href={`#/${item.id}`}
-                className={view === item.id ? "active" : ""}
-                aria-current={view === item.id ? "page" : undefined}
-              >
-                <item.icon size={16} />
-                {item.label}
-              </a>
-            ))}
-          </nav>
-          <div className="header-actions">
-            <button
-              className="sound-button"
-              onClick={() => void sound.toggle()}
-              aria-label={sound.enabled ? "Turn sound off" : "Turn sound on"}
-              aria-pressed={sound.enabled}
-            >
-              {sound.enabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
-              <span>{sound.enabled ? "Sound on" : "Sound off"}</span>
-            </button>
-            <button
-              className="icon-button settings-button"
-              onClick={() => setSettingsOpen(true)}
-              aria-label="Open settings"
-              title="Settings"
-              aria-haspopup="dialog"
-            >
-              <Settings2 size={21} />
-            </button>
+            <span>Christmas {SEASON}</span>
           </div>
-        </header>
+          <header className="site-header">
+            <a className="brand" href="#/track" aria-label="SleighSignal home">
+              <BrandMark />
+              <span>
+                <strong>
+                  SleighSignal<span className="brand-dot">.</span>
+                </strong>
+                <small>The Christmas adventure</small>
+              </span>
+            </a>
+            <nav className="main-nav" aria-label="Main navigation">
+              {navigation.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#/${item.id}`}
+                  className={view === item.id ? "active" : ""}
+                  aria-current={view === item.id ? "page" : undefined}
+                >
+                  <PaperIcon name={item.icon} size={23} />
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <div className="header-actions">
+              <button
+                className="sound-button"
+                onClick={() => void sound.toggle()}
+                aria-label={sound.enabled ? "Turn sound off" : "Turn sound on"}
+                aria-pressed={sound.enabled}
+              >
+                {sound.enabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+                <span>{sound.enabled ? "Sound on" : "Sound off"}</span>
+              </button>
+              <button
+                className="icon-button settings-button"
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Open settings"
+                title="Settings"
+                aria-haspopup="dialog"
+              >
+                <Settings2 size={21} />
+              </button>
+            </div>
+          </header>
+        </div>
+      )}
+      {clock.mode === "rehearsal" && !tv && (
+        <div className="rehearsal-banner" role="status">
+          <span>
+            <PaperIcon name="sleigh" size={23} />
+            <strong>You’re on a practice trip</strong>
+            <span> — a little preview of Christmas Eve.</span>
+          </span>
+          <button onClick={returnToToday}>
+            Back to today <ArrowUpRight size={15} />
+          </button>
+        </div>
       )}
       {offline && (
         <div className="offline-banner" role="status">
@@ -341,7 +329,7 @@ export default function App() {
         >
           {view === "track" && (
             <Tracker
-              clock={clock}
+              clock={{ ...clock, returnToCurrent: returnToToday }}
               selectedCity={selectedCity}
               onSelectCity={setSelectedCity}
               onSearch={() => setSearchOpen(true)}
@@ -378,7 +366,7 @@ export default function App() {
         <>
           <footer className="site-footer">
             <div className="footer-message">
-              <Heart size={22} />
+              <PaperIcon name="letter" size={36} />
               <span>From the North Pole, with love.</span>
               <small>A make-believe Christmas adventure for everyone.</small>
             </div>
@@ -402,7 +390,7 @@ export default function App() {
                 className={view === item.id ? "active" : ""}
                 aria-current={view === item.id ? "page" : undefined}
               >
-                <item.icon size={20} />
+                <PaperIcon name={item.icon} size={25} />
                 <span>{item.mobile}</span>
               </a>
             ))}

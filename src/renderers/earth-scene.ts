@@ -16,6 +16,12 @@ import {
 } from "./textures";
 import type { GlobeProps } from "./types";
 import { fitGlobeDistance } from "./camera-fit";
+import {
+  distanceForZoom,
+  MAX_MAP_ZOOM,
+  MIN_MAP_ZOOM,
+  zoomForDistance,
+} from "./zoom";
 
 const vertexShader = `
   varying vec2 vUv;
@@ -222,7 +228,8 @@ export function createEarthScene(
   scene.add(selectedRing);
 
   let disposed = false;
-  let frame = 0;
+  let frame: number | null = null;
+  let inViewport = typeof IntersectionObserver === "undefined";
   let width = 1;
   let height = 1;
   let canvasOffsetTop = 0;
@@ -230,6 +237,7 @@ export function createEarthScene(
   let targetDirection: THREE.Vector3 | null = null;
   let targetDistance: number | null = null;
   let lastZoom = Number.NaN;
+  let reportedZoom: number | null = null;
   let lastSelected = "";
   let lastEpoch = Number.NaN;
   let lastRate = Number.NaN;
@@ -262,7 +270,8 @@ export function createEarthScene(
       if (targetDistance !== null) targetDistance *= ratio;
       baseDistance = newBase;
     }
-    controls.maxDistance = Math.max(6.5, baseDistance / 0.7);
+    controls.minDistance = distanceForZoom(baseDistance, MAX_MAP_ZOOM);
+    controls.maxDistance = distanceForZoom(baseDistance, MIN_MAP_ZOOM);
     renderer.setSize(width, height, false);
   }
   const observer = new ResizeObserver(resize);
@@ -275,6 +284,18 @@ export function createEarthScene(
     if (getProps().follow) getProps().onFollowChange(false);
   }
   controls.addEventListener("start", manualControl);
+
+  function reportManualZoom() {
+    const value = Number(
+      zoomForDistance(baseDistance, camera.position.length()).toFixed(4),
+    );
+    if (Math.abs(value - getProps().zoom) < 0.0001) return;
+    // Acknowledge this value when React publishes it; the camera is already in
+    // place, so it must not start another programmatic zoom animation.
+    reportedZoom = value;
+    getProps().onZoomChange(value);
+  }
+  controls.addEventListener("end", reportManualZoom);
 
   function pointerDown(event: PointerEvent) {
     pointerStart = { x: event.clientX, y: event.clientY };
@@ -331,10 +352,15 @@ export function createEarthScene(
     if (event.key === "ArrowDown") spherical.phi += step;
     if (event.key === "+" || event.key === "=") spherical.radius *= 0.88;
     if (event.key === "-" || event.key === "_") spherical.radius *= 1.12;
-    spherical.radius = THREE.MathUtils.clamp(spherical.radius, 1.65, 6.5);
+    spherical.radius = THREE.MathUtils.clamp(
+      spherical.radius,
+      controls.minDistance,
+      controls.maxDistance,
+    );
     spherical.makeSafe();
     camera.position.setFromSpherical(spherical);
     controls.update();
+    reportManualZoom();
   }
   const contextLost = (event: Event) => {
     event.preventDefault();
@@ -388,10 +414,26 @@ export function createEarthScene(
     return mission;
   }
 
-  function render(time: number) {
+  function syncAnimation() {
     if (disposed) return;
+    if (!inViewport || document.hidden) {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      return;
+    }
+    if (frame === null) {
+      // Resume from the latest semantic snapshot, without extrapolating an
+      // old animation anchor across a hidden tab or an offscreen atlas.
+      lastEpoch = Number.NaN;
+      previousFrame = 0;
+      frame = requestAnimationFrame(render);
+    }
+  }
+
+  function render(time: number) {
+    frame = null;
+    if (disposed || !inViewport || document.hidden) return;
     frame = requestAnimationFrame(render);
-    if (document.hidden) return;
     // A stable 30fps ceiling on small screens protects phones and laptop batteries.
     const minFrame = width < 600 ? 32 : 15;
     if (time - previousFrame < minFrame) return;
@@ -438,8 +480,9 @@ export function createEarthScene(
     }
     if (props.zoom !== lastZoom) {
       lastZoom = props.zoom;
-      targetDistance =
-        baseDistance / THREE.MathUtils.clamp(props.zoom, 0.7, 1.65);
+      if (reportedZoom === null || Math.abs(props.zoom - reportedZoom) > 0.0001)
+        targetDistance = distanceForZoom(baseDistance, props.zoom);
+      reportedZoom = null;
     }
     if (targetDirection) {
       const current = camera.position.clone().normalize();
@@ -483,13 +526,27 @@ export function createEarthScene(
     label.style.opacity = visible ? "1" : "0";
     label.style.transform = `translate(${canvasOffsetLeft + Math.min(width - 175, Math.max(8, (projection.x * 0.5 + 0.5) * width + 32))}px, ${canvasOffsetTop + Math.max(8, (-projection.y * 0.5 + 0.5) * height - 24)}px)`;
   }
-  frame = requestAnimationFrame(render);
+  // The globe can sit below a long illustrated welcome. Suspend its entire
+  // frame loop while offscreen, then draw again as soon as it is visible.
+  const visibilityObserver =
+    typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver(([entry]) => {
+          inViewport = entry.isIntersecting;
+          syncAnimation();
+        });
+  visibilityObserver?.observe(container);
+  document.addEventListener("visibilitychange", syncAnimation);
+  syncAnimation();
 
   return () => {
     disposed = true;
-    cancelAnimationFrame(frame);
+    if (frame !== null) cancelAnimationFrame(frame);
+    visibilityObserver?.disconnect();
+    document.removeEventListener("visibilitychange", syncAnimation);
     observer.disconnect();
     controls.removeEventListener("start", manualControl);
+    controls.removeEventListener("end", reportManualZoom);
     controls.dispose();
     canvas.removeEventListener("pointerdown", pointerDown);
     canvas.removeEventListener("pointerup", pointerUp);

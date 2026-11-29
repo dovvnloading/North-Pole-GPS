@@ -13,6 +13,7 @@ import {
   Star,
   Trophy,
 } from "lucide-react";
+import PaperIcon from "../components/PaperIcon";
 import "./experiences.css";
 
 type Destination = "aurora" | "midnight" | "starlight";
@@ -166,92 +167,6 @@ function Present({ destination }: { destination: Destination }) {
   );
 }
 
-function WorkshopShelf() {
-  return (
-    <svg
-      className="exp-workshop-shelf"
-      viewBox="0 0 800 145"
-      preserveAspectRatio="xMidYMin slice"
-      aria-hidden="true"
-    >
-      <path
-        d="M0 23Q200 78 400 26T800 30"
-        fill="none"
-        stroke="#567754"
-        strokeWidth="3"
-      />
-      {[35, 95, 155, 215, 275, 335, 395, 455, 515, 575, 635, 695, 755].map(
-        (x, i) => (
-          <g key={x}>
-            <path
-              d={"M" + x + " " + (i < 7 ? 34 : 20) + "v15"}
-              stroke="#567754"
-              strokeWidth="2"
-            />
-            <circle
-              cx={x}
-              cy={i < 7 ? 53 : 39}
-              r="6"
-              fill={i % 2 ? "#e9bd62" : "#ba5741"}
-            />
-          </g>
-        ),
-      )}
-      <path d="M0 127H800V141H0Z" fill="#c09566" />
-      <path d="M0 127H800" stroke="#a67f55" strokeWidth="3" />
-      <g transform="translate(42 76)">
-        <rect width="37" height="50" rx="5" fill="#83a083" />
-        <path d="M-2 2H39" stroke="#42694b" strokeWidth="7" />
-        <path d="M8 16H29M8 25H22" stroke="#f6eacb" strokeWidth="3" />
-      </g>
-      <g transform="translate(104 86)">
-        <rect width="42" height="40" rx="3" fill="#b94535" />
-        <path d="M20 0V40M0 13H42" stroke="#f4d993" strokeWidth="6" />
-        <path
-          d="M21 0C-3-13 15-24 21 0 26-23 43-12 21 0"
-          stroke="#f4d993"
-          strokeWidth="5"
-          fill="none"
-        />
-      </g>
-      <g transform="translate(188 106)">
-        <circle cx="-13" cy="-36" r="10" fill="#b48759" />
-        <circle cx="13" cy="-36" r="10" fill="#b48759" />
-        <ellipse cy="-24" rx="23" ry="21" fill="#c59a68" />
-        <ellipse cy="4" rx="23" ry="20" fill="#c59a68" />
-        <ellipse cy="-18" rx="11" ry="8" fill="#ead3a9" />
-        <circle cx="-8" cy="-27" r="2.5" fill="#5a4433" />
-        <circle cx="8" cy="-27" r="2.5" fill="#5a4433" />
-        <ellipse cy="-20" rx="3" ry="2.5" fill="#5a4433" />
-        <path
-          d="M-10-2 0 2 10-2"
-          stroke="#b94535"
-          strokeWidth="6"
-          fill="none"
-        />
-      </g>
-      <g transform="translate(566 87)">
-        <rect width="67" height="32" rx="4" fill="#6b9274" />
-        <rect x="42" y="-24" width="25" height="29" rx="3" fill="#b94535" />
-        <rect x="47" y="-19" width="15" height="14" fill="#e9d597" />
-        <path d="M-1 2H68" stroke="#315a46" strokeWidth="4" />
-        <circle cx="15" cy="34" r="9" fill="#735a44" />
-        <circle cx="54" cy="34" r="9" fill="#735a44" />
-        <circle cx="15" cy="34" r="3" fill="#d7c09a" />
-        <circle cx="54" cy="34" r="3" fill="#d7c09a" />
-      </g>
-      <g transform="translate(697 98)">
-        <path d="M0-45-28 10H28Z" fill="#315a46" />
-        <path d="M0-23-32 24H32Z" fill="#567a53" />
-        <rect x="-4" y="20" width="8" height="9" fill="#9c7650" />
-        <circle cx="-9" cy="3" r="4" fill="#e9bd62" />
-        <circle cx="11" cy="14" r="4" fill="#c46649" />
-        <path d="m0-56 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="#e9bd62" />
-      </g>
-    </svg>
-  );
-}
-
 export default function Arcade() {
   const [round, setRound] = useState<Round>(initialRound);
   const [best, setBest] = useState(readBest);
@@ -337,22 +252,23 @@ export default function Arcade() {
       <div className="exp-page-heading">
         <div>
           <p className="exp-eyebrow">
-            <Gift size={19} /> An extra pair of helping hands
+            <span className="exp-chapter">04</span> A little game from the elf
+            workshop
           </p>
           <h1 id="arcade-title">
-            A little wrapping. <em>A lot of joy.</em>
+            A little help. <em>A lot of Christmas.</em>
           </h1>
           <p>
-            Twelve gifts, three delivery bags, and one very helpful you. Let’s
-            get these presents on their way.
+            Match the parcels. Fill the sleigh. There’s a place at the wrapping
+            table just for you.
           </p>
         </div>
         <div className="exp-arcade-ribbon" aria-hidden="true">
-          <Star size={25} fill="currentColor" />
+          <PaperIcon name="star" size={34} />
           <span>
-            Official
+            NORTH POLE
             <br />
-            little helper
+            HELPER’S CLUB
           </span>
         </div>
       </div>
@@ -384,9 +300,9 @@ export default function Arcade() {
         >
           <div className="exp-game-header">
             <div>
-              <Gift size={25} />
-              <strong>The wrapping table</strong>
-              <span className="exp-game-edition">Made with love</span>
+              <PaperIcon name="gift" size={27} />
+              <strong>Gift Sort</strong>
+              <span className="exp-game-edition">THE WRAPPING TABLE</span>
             </div>
             <div className="exp-game-header-actions">
               <span>
@@ -436,7 +352,6 @@ export default function Arcade() {
             ))}
           </div>
           <div className={"exp-game-stage exp-game-stage-" + round.status}>
-            <WorkshopShelf />
             {round.status === "finished" ? (
               <div className="exp-game-complete">
                 <div className="exp-trophy">
@@ -469,23 +384,38 @@ export default function Arcade() {
               <>
                 <div className="exp-stage-grid" aria-hidden="true" />
                 <div className="exp-game-present-wrap" key={round.index}>
-                  <Present destination={gift} />
+                  {round.status === "ready" ? (
+                    <img
+                      className="exp-game-ready-art"
+                      src={`${import.meta.env.BASE_URL}art/paper-world/gift-sort.webp`}
+                      alt="A little collection of lovingly wrapped paper parcels and wooden toys."
+                      width="900"
+                      height="675"
+                    />
+                  ) : (
+                    <Present destination={gift} />
+                  )}
                 </div>
                 {round.status === "ready" ? (
                   <div className="exp-game-intro">
                     <p className="exp-eyebrow">
-                      A little game from Santa’s workshop
+                      TWELVE PARCELS. THREE DESTINATIONS.
                     </p>
                     <h2>
-                      Ready, set, <em>gift!</em>
+                      Good things come
+                      <br /> <em>beautifully wrapped.</em>
                     </h2>
                     <p>
-                      Look at the symbol on the gift, then pop it into the
-                      matching delivery bag.
+                      A snowflake, a moon, or a star? Read each parcel’s tag and
+                      choose the matching delivery bag. Every little delivery
+                      counts.
                     </p>
                     <button className="exp-primary-button" onClick={start}>
-                      Let’s play <ArrowRight size={17} />
+                      Start sorting <ArrowRight size={17} />
                     </button>
+                    <span className="exp-game-no-rush">
+                      No timer. Just a little Christmas cheer.
+                    </span>
                   </div>
                 ) : (
                   <div className="exp-parcel-label">
@@ -555,10 +485,11 @@ export default function Arcade() {
         </div>
         <aside className="exp-arcade-sidebar">
           <div className="exp-shift-card">
-            <p className="exp-eyebrow">Your little scorecard</p>
+            <p className="exp-eyebrow">NORTH POLE WORKSHOP</p>
+            <h2 className="exp-scorecard-title">Your shift, on paper.</h2>
             <div className="exp-score-main">
               <strong>{round.score.toLocaleString()}</strong>
-              <span>Christmas cheer</span>
+              <span>POINTS OF CHRISTMAS CHEER</span>
             </div>
             <div className="exp-score-row">
               <span>

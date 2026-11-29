@@ -16,11 +16,11 @@ control room. The reset changes the hierarchy, language, and composition togethe
 A visitor should understand three things immediately: what Santa is doing,
 where the story is happening, and what they can do next.
 
-| Moment | The welcome | Main invitation | Second invitation |
-| --- | --- | --- | --- |
-| Before Christmas Eve | “Santa’s getting ready.” A small countdown and a warm workshop scene. | “Take a practice trip” | “Find my town” |
-| During the journey | “Santa is on his way to Copenhagen.” One clear place and local arrival window. | “Follow Santa” | “Find my town” |
-| After the journey | “Home for Christmas.” A quiet celebration and the completed trail. | “Relive the journey” | “Open my passport” |
+| Moment               | The welcome                                                                    | Main invitation        | Second invitation  |
+| -------------------- | ------------------------------------------------------------------------------ | ---------------------- | ------------------ |
+| Before Christmas Eve | “Santa’s getting ready.” A small countdown and a warm workshop scene.          | “Take a practice trip” | “Find my town”     |
+| During the journey   | “Santa is on his way to Copenhagen.” One clear place and local arrival window. | “Follow Santa”         | “Find my town”     |
+| After the journey    | “Home for Christmas.” A quiet celebration and the completed trail.             | “Relive the journey”   | “Open my passport” |
 
 Use one expressive illustration, one prominent globe, and two large, plainly
 named controls. Let the scenery have breathing room. Below the scene, introduce
@@ -67,17 +67,10 @@ copy. Never make a child decode a technical term to understand what is happening
 - [ ] Colors, shapes, typography, and illustrations belong to the same world.
 - [ ] Mobile controls are comfortably sized and do not cover Santa or the globe.
 - [ ] The experience remains clear with keyboard navigation, reduced motion,
-  larger text, a simple map, or sound turned off.
+      larger text, a simple map, or sound turned off.
 - [ ] Loading, empty, and error states sound reassuring and explain a next step.
 - [ ] The final review asks: “Would someone want to come back here together?”
 
-## Original hero artwork
+## Original artwork
 
-- Project asset: public/art/santa-and-rudolph.webp.
-- Generated with the built-in image-generation tool on November 29, 2026.
-- The original 1536 × 1024 transparent PNG is retained in the workspace; the repository uses a lossless WebP encoding with its alpha preserved.
-- No existing artist, character franchise, or source image was used as a style reference.
-
-### Generation prompt
-
-Use case: illustration-story. Asset type: original transparent hero illustration for a warm, family-friendly Santa tracker website. Create a beautifully crafted Scandinavian Christmas storybook illustration, a tactile collage of cut paper and hand-painted gouache with visible paper fibers, softly imperfect pencil contours, layered edges and a little dimensional shadow. Scene: a wonderfully friendly round Santa with rosy cheeks, kind eyes and a big soft cream beard, seated in his traditional red wooden sleigh full of beautifully wrapped small presents, giving the viewer a cheerful mittened wave. One lovable little reindeer with soft antlers and a red nose is at his side, looking curiously toward the viewer. A folded paper map and a tiny Christmas tree tucked among the parcels tell the story of a coming journey. Snow under the sleigh with a few hand-cut evergreen trees gives a small self-contained winter diorama. Distinctive, charming and warm, with the authorship and detail of a premium illustrated children’s book. Landscape 3:2 composition, subjects fill the image, all antlers and sleigh runners inside frame, natural irregular cutout silhouette and genuinely transparent background. Palette: cranberry red, dark forest green, sage, buttery mustard, cocoa brown, creamy white. Soft warm light. No text, letters, UI, borders, logos or watermark. No photorealism, no glossy plastic 3D, no neon, no futuristic details, no flat corporate vector style.
+The current paper-world makeover replaces the first hero with a coordinated set of seven generated illustrations and twelve custom paper icons. See [PAPER-ART.md](PAPER-ART.md) for the complete prompts, provenance, dimensions, alpha checks, and encoding details. The previous hero remains available in Git history.
