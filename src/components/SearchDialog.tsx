@@ -56,7 +56,7 @@ export default function SearchDialog({
       </div>
       <div className="search-label eyebrow">
         {query
-          ? `${matches.length}${matches.length === 40 ? "+" : ""} matching destinations`
+          ? `${matches.length}${matches.length === 40 ? "+" : ""} matching ${matches.length === 1 ? "place" : "places"}`
           : "Where shall we go?"}
       </div>
       <div className="search-results">
@@ -82,8 +82,8 @@ export default function SearchDialog({
             <MapPin size={30} />
             <h3>We haven’t found that place yet.</h3>
             <p>
-              Try a nearby major city or search by country. This flight visits{" "}
-              {CITIES.length} curated destinations.
+              Try a nearby city or search by country. There are {CITIES.length}{" "}
+              places on Santa’s list.
             </p>
             <button className="button secondary" onClick={() => setQuery("")}>
               Explore popular cities

@@ -162,6 +162,16 @@
   .earth-view {
     min-height: 270px;
   }
+  .earth-canvas {
+    inset: 8px 0 44px;
+  }
+  .earth-ground-shadow {
+    bottom: 54px;
+    height: 5%;
+  }
+  .earth-help {
+    bottom: 10px;
+  }
   .earth-sleigh-title {
     font-size: 14px;
   }
