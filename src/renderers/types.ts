@@ -11,6 +11,8 @@ export interface GlobeProps {
   reducedMotion: boolean;
   showRoute: boolean;
   zoom: number;
+  /** Report manual zoom so buttons and both map views share the camera scale. */
+  onZoomChange: (zoom: number) => void;
   /** Virtual milliseconds per real millisecond. Use 1 for current, speed for rehearsal, 0 when paused. */
   playbackRate?: number;
   /** Increment only for an explicit Reset view action. */

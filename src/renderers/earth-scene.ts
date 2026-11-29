@@ -16,6 +16,12 @@ import {
 } from "./textures";
 import type { GlobeProps } from "./types";
 import { fitGlobeDistance } from "./camera-fit";
+import {
+  distanceForZoom,
+  MAX_MAP_ZOOM,
+  MIN_MAP_ZOOM,
+  zoomForDistance,
+} from "./zoom";
 
 const vertexShader = `
   varying vec2 vUv;
@@ -231,6 +237,7 @@ export function createEarthScene(
   let targetDirection: THREE.Vector3 | null = null;
   let targetDistance: number | null = null;
   let lastZoom = Number.NaN;
+  let reportedZoom: number | null = null;
   let lastSelected = "";
   let lastEpoch = Number.NaN;
   let lastRate = Number.NaN;
@@ -263,7 +270,8 @@ export function createEarthScene(
       if (targetDistance !== null) targetDistance *= ratio;
       baseDistance = newBase;
     }
-    controls.maxDistance = Math.max(6.5, baseDistance / 0.7);
+    controls.minDistance = distanceForZoom(baseDistance, MAX_MAP_ZOOM);
+    controls.maxDistance = distanceForZoom(baseDistance, MIN_MAP_ZOOM);
     renderer.setSize(width, height, false);
   }
   const observer = new ResizeObserver(resize);
@@ -276,6 +284,18 @@ export function createEarthScene(
     if (getProps().follow) getProps().onFollowChange(false);
   }
   controls.addEventListener("start", manualControl);
+
+  function reportManualZoom() {
+    const value = Number(
+      zoomForDistance(baseDistance, camera.position.length()).toFixed(4),
+    );
+    if (Math.abs(value - getProps().zoom) < 0.0001) return;
+    // Acknowledge this value when React publishes it; the camera is already in
+    // place, so it must not start another programmatic zoom animation.
+    reportedZoom = value;
+    getProps().onZoomChange(value);
+  }
+  controls.addEventListener("end", reportManualZoom);
 
   function pointerDown(event: PointerEvent) {
     pointerStart = { x: event.clientX, y: event.clientY };
@@ -332,10 +352,15 @@ export function createEarthScene(
     if (event.key === "ArrowDown") spherical.phi += step;
     if (event.key === "+" || event.key === "=") spherical.radius *= 0.88;
     if (event.key === "-" || event.key === "_") spherical.radius *= 1.12;
-    spherical.radius = THREE.MathUtils.clamp(spherical.radius, 1.65, 6.5);
+    spherical.radius = THREE.MathUtils.clamp(
+      spherical.radius,
+      controls.minDistance,
+      controls.maxDistance,
+    );
     spherical.makeSafe();
     camera.position.setFromSpherical(spherical);
     controls.update();
+    reportManualZoom();
   }
   const contextLost = (event: Event) => {
     event.preventDefault();
@@ -455,8 +480,9 @@ export function createEarthScene(
     }
     if (props.zoom !== lastZoom) {
       lastZoom = props.zoom;
-      targetDistance =
-        baseDistance / THREE.MathUtils.clamp(props.zoom, 0.7, 1.65);
+      if (reportedZoom === null || Math.abs(props.zoom - reportedZoom) > 0.0001)
+        targetDistance = distanceForZoom(baseDistance, props.zoom);
+      reportedZoom = null;
     }
     if (targetDirection) {
       const current = camera.position.clone().normalize();
@@ -520,6 +546,7 @@ export function createEarthScene(
     document.removeEventListener("visibilitychange", syncAnimation);
     observer.disconnect();
     controls.removeEventListener("start", manualControl);
+    controls.removeEventListener("end", reportManualZoom);
     controls.dispose();
     canvas.removeEventListener("pointerdown", pointerDown);
     canvas.removeEventListener("pointerup", pointerUp);

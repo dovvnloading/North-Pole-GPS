@@ -10,15 +10,15 @@ The site is published by the **Publish SleighSignal** workflow after its checks 
 
 ## Explore
 
-| Experience             | What it does                                                                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Follow Santa** | A painted toy globe, Santa sleigh sticker, simple camera controls and a postcard from the current stop. |
-| **Find your city**     | Search 191 supported destinations and inspect a fictional arrival window in the city’s own time zone. No location permission.            |
-| **Practice trip**   | Explore the whole mission with pause, playback speeds and a scrubber; return to the current date at any time.                            |
-| **North Pole Village** | An original illustrated village with interactive workshop, stables, observatory and dispatch locations.                                  |
-| **Christmas Passport** | Explore city cards and collect stamps after the mission visits them. Current-mission and rehearsal collections stay separate.            |
-| **Elf Arcade**         | Gift Sort: twelve parcels, three destinations, keyboard or touch, with no time pressure.                                                 |
-| **Lightweight map**    | A fully local SVG map when 3D is unavailable or a simpler view is preferred.                                                             |
+| Experience             | What it does                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Follow Santa**       | A painted toy globe, Santa sleigh sticker, simple camera controls and a postcard from the current stop.                       |
+| **Find your city**     | Search 191 supported destinations and inspect a fictional arrival window in the city’s own time zone. No location permission. |
+| **Practice trip**      | Explore the whole mission with pause, playback speeds and a scrubber; return to the current date at any time.                 |
+| **North Pole Village** | An original illustrated village with interactive workshop, stables, observatory and dispatch locations.                       |
+| **Christmas Passport** | Explore city cards and collect stamps after the mission visits them. Current-mission and rehearsal collections stay separate. |
+| **Elf Arcade**         | Gift Sort: twelve parcels, three destinations, keyboard or touch, with no time pressure.                                      |
+| **Lightweight map**    | A fully local SVG map when 3D is unavailable or a simpler view is preferred.                                                  |
 
 Tracking, gifts, dispatches and arrival windows are **fictional simulation**, derived from a published schedule and the device clock. There is no real GPS feed, actual delivery record, live camera, household estimate or affiliation with another tracker. Rehearsal is explicitly labeled.
 
@@ -85,8 +85,10 @@ SleighSignal has no account, analytics SDK, ad network, public chat or server-si
 
 ## Architecture and contributing
 
-The application uses React, TypeScript and Vite; Three.js renders the Earth, and D3/TopoJSON provide bundled geographic geometry. One deterministic mission engine feeds every experience. Most graphics are original SVG/Canvas artwork; the hero is an original generated paper-collage illustration. Fonts and essential resources are self-hosted.
+The application uses React, TypeScript and Vite; Three.js renders the Earth, and D3/TopoJSON provide bundled geographic geometry. One deterministic mission engine feeds every experience. Seven original generated paper-collage illustrations, twelve custom SVG paper icons, and precise local geographic drawings form one visual system. All illustration prompts and production metadata are recorded in [the art notes](docs/PAPER-ART.md). Fonts and essential resources are self-hosted.
 
+- [Paper world makeover and verification](docs/PAPER_WORLD_MAKEOVER.md)
+- [Original illustration collection](docs/PAPER-ART.md)
 - [Warm storybook design direction](docs/DESIGN-RESET.md)
 - [Implementation and verification guide](docs/IMPLEMENTATION.md)
 - [Product and experience blueprint](docs/PRODUCT-BLUEPRINT.md)

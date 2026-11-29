@@ -3,6 +3,7 @@ import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { CITIES, NORTH_POLE, WAYPOINTS } from "../core/mission";
 import { GRATICULE, LAND } from "./geography";
 import type { GlobeProps } from "./types";
+import { clampMapZoom, MAP_ZOOM_STEP } from "./zoom";
 
 export default function LiteMap(props: GlobeProps) {
   const {
@@ -14,6 +15,7 @@ export default function LiteMap(props: GlobeProps) {
     showRoute,
     onSelectCity,
     onFollowChange,
+    onZoomChange,
     theme,
   } = props;
   const [center, setCenter] = useState(0);
@@ -87,7 +89,7 @@ export default function LiteMap(props: GlobeProps) {
       <svg
         ref={svg}
         viewBox="0 0 960 540"
-        aria-label="Santa's paper atlas. Drag or use the left and right arrows to explore. Choose a city from the destination list to find its Christmas visit."
+        aria-label="Santa's paper atlas. Drag or use the left and right arrows to explore; use plus and minus to zoom. Choose a city from the destination list to find its Christmas visit."
         role="img"
         tabIndex={0}
         onKeyDown={(event) => {
@@ -97,6 +99,12 @@ export default function LiteMap(props: GlobeProps) {
             setCenter(
               (value) => value + (event.key === "ArrowLeft" ? -15 : 15),
             );
+          }
+          if (["+", "=", "-", "_"].includes(event.key)) {
+            event.preventDefault();
+            onFollowChange(false);
+            const direction = event.key === "+" || event.key === "=" ? 1 : -1;
+            onZoomChange(clampMapZoom(zoom + direction * MAP_ZOOM_STEP));
           }
         }}
         onPointerDown={(event) => {

@@ -30,6 +30,7 @@ import {
 import type { useMissionClock } from "./useMission";
 import Countdown from "./Countdown";
 import Modal from "./Modal";
+import PaperIcon from "./PaperIcon";
 
 const Globe = lazy(() => import("../renderers/Globe"));
 type Clock = ReturnType<typeof useMissionClock>;
@@ -75,6 +76,7 @@ export default function Tracker({
   const mission = useMemo(() => deriveMission(clock.epoch), [clock.epoch]);
   const atlas = useRef<HTMLElement>(null);
   const [follow, setFollow] = useState(false);
+  const [atlasSeen, setAtlasSeen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [resetKey, setResetKey] = useState(0);
   const [showRoute, setShowRoute] = useState(false);
@@ -126,69 +128,149 @@ export default function Tracker({
     return () => cancelAnimationFrame(frame);
   }, [selectedCity?.id, reducedMotion]);
 
+  useEffect(() => {
+    if (atlasSeen || !atlas.current) return;
+    if (!("IntersectionObserver" in window)) {
+      setAtlasSeen(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setAtlasSeen(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "240px" },
+    );
+    observer.observe(atlas.current);
+    return () => observer.disconnect();
+  }, [atlasSeen]);
+
   return (
     <section
       className={"tracker " + (tv ? "tv-view" : "")}
       aria-label="Follow Santa"
     >
       {!tv && (
-        <div className="storybook-hero">
-          <div className="hero-copy">
-            <span className="hero-kicker">
-              <span aria-hidden="true">✷</span> A little closer to Christmas
-            </span>
-            <h1>
-              Let’s find
-              <br />
-              <em>Santa Claus.</em>
-            </h1>
-            <p>
-              A sleigh full of presents. A world waiting below.
-              <br className="desktop-break" /> Come along for a very merry
-              adventure.
-            </p>
-            <div className="hero-buttons">
-              <button
-                className="button primary"
-                onClick={() =>
-                  flying && !practice
-                    ? (setFollow(true), revealAtlas())
-                    : start()
-                }
+        <>
+          <div className="paper-hero">
+            <div className="paper-hero-copy">
+              <span className="paper-eyebrow">
+                <span /> THE NORTH POLE IS CALLING
+              </span>
+              <h1>
+                A little closer
+                <br />
+                to <em>Christmas.</em>
+              </h1>
+              <p>
+                Somewhere, the sleigh bells are stirring.
+                <br className="desktop-break" /> Follow Santa’s journey, find
+                your little corner of the world, and let the wonder begin.
+              </p>
+              <div className="paper-hero-actions">
+                <button
+                  className="button primary"
+                  onClick={() =>
+                    flying && !practice
+                      ? (setFollow(true), revealAtlas())
+                      : start()
+                  }
+                >
+                  <PaperIcon name="sleigh" size={25} />
+                  {flying && !practice
+                    ? "Follow Santa’s journey"
+                    : completed && !practice
+                      ? "Relive the journey"
+                      : "Take a practice trip"}
+                  <ArrowRight size={18} />
+                </button>
+                <button className="button paper" onClick={onSearch}>
+                  <MapPin size={18} /> Find my town
+                </button>
+              </div>
+              <span className="hero-smallprint">
+                Made for curious hearts, big and small.
+              </span>
+            </div>
+            <div className="paper-hero-art">
+              <div className="hero-paper-arch" aria-hidden="true" />
+              <div className="hero-postage" aria-hidden="true">
+                <span>NORTH POLE</span>
+                <PaperIcon name="star" size={31} />
+                <span>SPECIAL DELIVERY</span>
+              </div>
+              <svg
+                className="hero-flightline"
+                viewBox="0 0 540 370"
+                aria-hidden="true"
               >
-                <Play size={18} fill="currentColor" />
-                {flying && !practice
-                  ? "Follow Santa"
-                  : completed && !practice
-                    ? "Take the trip again"
-                    : "Take a practice trip"}
-              </button>
-              <button className="button paper" onClick={onSearch}>
-                <MapPin size={19} /> Find my town
-              </button>
+                <path d="M70 61C129 8 201 18 183 68s-97 12-57-19 188-15 259 23" />
+                <circle cx="385" cy="72" r="4" />
+              </svg>
+              <PaperIcon
+                className="hero-spark hero-spark-one"
+                name="star"
+                size={25}
+              />
+              <PaperIcon
+                className="hero-spark hero-spark-two"
+                name="star"
+                size={18}
+              />
+              <img
+                className="hero-santa"
+                src={
+                  import.meta.env.BASE_URL + "art/paper-world/santa-sleigh.webp"
+                }
+                width={1200}
+                height={800}
+                fetchPriority="high"
+                alt="Santa waves from a cranberry-red paper sleigh, with carefully wrapped presents and a bright-eyed reindeer by his side."
+              />
+              <div className="hero-paper-note">
+                <PaperIcon name="letter" size={24} />
+                <span>A little wonder, on its way.</span>
+              </div>
+              <span className="hero-art-caption">
+                Handcrafted magic · North Pole,{" "}
+                {new Date(LAUNCH_TIME).getUTCFullYear()}
+              </span>
+            </div>
+          </div>
+          <div className="departure-ticket">
+            <div className="departure-status">
+              <span className="ticket-icon">
+                <PaperIcon
+                  name={flying ? "sleigh" : completed ? "bell" : "gift"}
+                  size={37}
+                />
+              </span>
+              <div>
+                <span className="ticket-eyebrow">
+                  {practice
+                    ? "YOUR PRACTICE ADVENTURE"
+                    : "A NOTE FROM THE NORTH POLE"}
+                </span>
+                <strong>
+                  {flying
+                    ? "The sleigh is on its way."
+                    : completed
+                      ? "Home, with a heart full of stories."
+                      : "A little busy making magic."}
+                </strong>
+              </div>
             </div>
             <Countdown now={clock.now} />
+            <button className="ticket-link" onClick={onVillage}>
+              <span>Meanwhile, at the workshop…</span>
+              <span>
+                Come on in <ArrowRight size={16} />
+              </span>
+            </button>
           </div>
-          <div className="hero-art">
-            <span className="hero-star star-one" aria-hidden="true">
-              ✶
-            </span>
-            <span className="hero-star star-two" aria-hidden="true">
-              ✧
-            </span>
-            <img
-              src={import.meta.env.BASE_URL + "art/santa-and-rudolph.webp"}
-              width={1536}
-              height={1024}
-              fetchPriority="high"
-              alt="A cheerful paper-crafted Santa waves from a sleigh full of presents, with Rudolph beside him."
-            />
-            <span className="paper-caption">
-              <span aria-hidden="true">♡</span> Packed with love at the North
-              Pole
-            </span>
-          </div>
-        </div>
+        </>
       )}
 
       <section
@@ -198,10 +280,22 @@ export default function Tracker({
         aria-labelledby="atlas-title"
       >
         {!tv && (
-          <div className="section-heading">
-            <span className="handwritten">Around the world, together</span>
-            <h2 id="atlas-title">Where’s the sleigh today?</h2>
-            <p>Give the globe a spin. There’s a whole world to say hello to.</p>
+          <div className="atlas-section-heading">
+            <div>
+              <span className="paper-eyebrow">
+                <span className="chapter-number">01</span> THE CHRISTMAS ATLAS
+              </span>
+              <h2 id="atlas-title">
+                A world of wonder.
+                <br />
+                <em>One magical journey.</em>
+              </h2>
+            </div>
+            <p>
+              Give the world a gentle spin.
+              <br />
+              Somewhere down there, Christmas is coming.
+            </p>
           </div>
         )}
         {tv && (
@@ -239,32 +333,40 @@ export default function Tracker({
             </div>
             <div className="globe-stage">
               <div className="globe-frame">
-                <Suspense
-                  fallback={
-                    <div className="globe-loading" role="status">
-                      <Gift size={30} />
-                      <span>Unfolding the world…</span>
-                    </div>
-                  }
-                >
-                  <Globe
-                    mission={mission}
-                    epoch={clock.epoch}
-                    selectedCity={selectedCity}
-                    onSelectCity={onSelectCity}
-                    mode={graphics}
-                    follow={follow}
-                    onFollowChange={setFollow}
-                    reducedMotion={reducedMotion}
-                    showRoute={showRoute}
-                    zoom={zoom}
-                    playbackRate={
-                      practice ? (clock.playing ? clock.speed : 0) : 1
+                {atlasSeen || tv ? (
+                  <Suspense
+                    fallback={
+                      <div className="globe-loading" role="status">
+                        <Gift size={30} />
+                        <span>Unfolding the world…</span>
+                      </div>
                     }
-                    resetKey={resetKey}
-                    theme="normal"
-                  />
-                </Suspense>
+                  >
+                    <Globe
+                      mission={mission}
+                      epoch={clock.epoch}
+                      selectedCity={selectedCity}
+                      onSelectCity={onSelectCity}
+                      mode={graphics}
+                      follow={follow}
+                      onFollowChange={setFollow}
+                      reducedMotion={reducedMotion}
+                      showRoute={showRoute}
+                      zoom={zoom}
+                      onZoomChange={setZoom}
+                      playbackRate={
+                        practice ? (clock.playing ? clock.speed : 0) : 1
+                      }
+                      resetKey={resetKey}
+                      theme="normal"
+                    />
+                  </Suspense>
+                ) : (
+                  <div className="globe-loading" aria-hidden="true">
+                    <PaperIcon name="globe" size={64} />
+                    <span>Your Christmas atlas awaits.</span>
+                  </div>
+                )}
               </div>
             </div>
             <div className="atlas-controls">
@@ -343,7 +445,7 @@ export default function Tracker({
                 <span>✷ POST ✷</span>
               </span>
               <span className="letter-stamp" aria-hidden="true">
-                <Gift size={28} />
+                <PaperIcon name="tree" size={32} />
                 <small>WITH LOVE</small>
               </span>
             </div>
@@ -401,6 +503,16 @@ export default function Tracker({
               </>
             ) : (
               <>
+                <img
+                  className="letter-illustration"
+                  src={
+                    import.meta.env.BASE_URL + "art/paper-world/reindeer.webp"
+                  }
+                  width={900}
+                  height={675}
+                  loading="lazy"
+                  alt="A reindeer waits in the warm paper-crafted stables."
+                />
                 <span className="letter-label">
                   {practice
                     ? "A postcard from our practice trip"
@@ -413,7 +525,7 @@ export default function Tracker({
                       : "On our way to " + next.name + "."
                     : completed
                       ? "Home in time for cocoa."
-                      : "Just one more carrot for Rudolph…"}
+                      : "The best kind of busy."}
                 </h3>
                 <p>
                   {flying
@@ -530,13 +642,28 @@ export default function Tracker({
           aria-labelledby="discover-title"
         >
           <div className="section-heading">
-            <span className="handwritten">There’s more Christmas this way</span>
-            <h2 id="discover-title">Make yourself at home.</h2>
+            <span className="paper-eyebrow">
+              <span className="chapter-number">02</span> LITTLE DOORS TO MORE
+              MAGIC
+            </span>
+            <h2 id="discover-title">
+              Stay a little. <em>Wonder a lot.</em>
+            </h2>
+            <p>The journey is only the beginning.</p>
           </div>
           <div className="discovery-cards">
             <button className="discovery-card village" onClick={onVillage}>
-              <ChristmasDrawing kind="village" />
-              <span className="discovery-number">01</span>
+              <img
+                className="discovery-art"
+                src={import.meta.env.BASE_URL + "art/paper-world/workshop.webp"}
+                width={900}
+                height={675}
+                loading="lazy"
+                alt="A cozy paper workshop filled with toys and warm lamplight."
+              />
+              <span className="discovery-number">
+                <PaperIcon name="village" size={25} />
+              </span>
               <h3>Peek into the North Pole</h3>
               <p>
                 Cozy cabins, curious reindeer, and a workshop with very busy
@@ -547,8 +674,17 @@ export default function Tracker({
               </span>
             </button>
             <button className="discovery-card passport" onClick={onPassport}>
-              <ChristmasDrawing kind="passport" />
-              <span className="discovery-number">02</span>
+              <img
+                className="discovery-art"
+                src={import.meta.env.BASE_URL + "art/paper-world/passport.webp"}
+                width={900}
+                height={675}
+                loading="lazy"
+                alt="A forest-green passport and a collection of illustrated travel keepsakes."
+              />
+              <span className="discovery-number">
+                <PaperIcon name="passport" size={25} />
+              </span>
               <h3>A world to remember</h3>
               <p>
                 Collect little stamps and stories from the places Santa visits.
@@ -558,14 +694,32 @@ export default function Tracker({
               </span>
             </button>
             <button className="discovery-card games" onClick={onArcade}>
-              <ChristmasDrawing kind="gifts" />
-              <span className="discovery-number">03</span>
+              <img
+                className="discovery-art"
+                src={
+                  import.meta.env.BASE_URL + "art/paper-world/gift-sort.webp"
+                }
+                width={900}
+                height={675}
+                loading="lazy"
+                alt="Handmade parcels and toys waiting for a helping mitten."
+              />
+              <span className="discovery-number">
+                <PaperIcon name="mitten" size={25} />
+              </span>
               <h3>Fancy lending a mitten?</h3>
               <p>Twelve presents need a home. The elves could use a hand!</p>
               <span className="discovery-link">
                 Play in the workshop <ArrowRight size={19} />
               </span>
             </button>
+          </div>
+          <div className="home-closing-note">
+            <PaperIcon name="star" size={25} />
+            <span>
+              No matter where you are, there’s a little Christmas here for you.
+            </span>
+            <PaperIcon name="star" size={25} />
           </div>
         </section>
       )}
@@ -650,159 +804,5 @@ export default function Tracker({
         </Modal>
       )}
     </section>
-  );
-}
-
-function ChristmasDrawing({
-  kind,
-}: {
-  kind: "village" | "passport" | "gifts";
-}) {
-  return (
-    <svg className="discovery-drawing" viewBox="0 0 300 170" aria-hidden="true">
-      <ellipse cx="150" cy="147" rx="111" ry="12" fill="#74533b" opacity=".1" />
-      {kind === "village" ? (
-        <>
-          <path d="M38 143 65 67 92 143Z" fill="#5a7654" />
-          <path d="m47 110 18-43 17 43-16-8Z" fill="#faf4e4" />
-          <path d="M94 88h115v60H94z" fill="#b94f3a" />
-          <path d="m78 91 71-61 77 61Z" fill="#714331" />
-          <path d="m83 82 66-52 72 53-28-5-42-33-39 34Z" fill="#fff9ed" />
-          <path d="M177 34h17v38h-17z" fill="#9d523b" />
-          <path d="M173 34h24v8h-24z" fill="#fff9ed" />
-          <path d="M107 101h24v25h-24zM170 101h25v25h-25z" fill="#eec571" />
-          <path
-            d="M119 101v25m-12-13h24m51-12v25m-12-13h25"
-            stroke="#80503a"
-            strokeWidth="3"
-          />
-          <path d="M141 112q11-9 22 0v36h-22z" fill="#6b6e43" />
-          <circle cx="157" cy="132" r="2" fill="#f5d586" />
-          <path d="m216 143 24-66 26 66Z" fill="#3d6047" />
-          <path d="m226 112 14-35 16 35-16-7Z" fill="#fff9ed" />
-          <path
-            d="M186 23q-9-8 0-16m10 18q9-6 3-13"
-            fill="none"
-            stroke="#d6c8ad"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M95 149h114"
-            stroke="#fff9ed"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-        </>
-      ) : kind === "passport" ? (
-        <>
-          <g transform="rotate(-11 150 85)">
-            <rect
-              x="73"
-              y="28"
-              width="101"
-              height="124"
-              rx="7"
-              fill="#315a46"
-            />
-            <rect
-              x="80"
-              y="34"
-              width="88"
-              height="112"
-              rx="4"
-              fill="none"
-              stroke="#d8bd77"
-              strokeWidth="1.5"
-            />
-            <path d="M86 28v124" stroke="#173d31" strokeWidth="3" />
-            <circle
-              cx="125"
-              cy="84"
-              r="27"
-              fill="none"
-              stroke="#dec67f"
-              strokeWidth="2"
-            />
-            <ellipse
-              cx="125"
-              cy="84"
-              rx="13"
-              ry="27"
-              fill="none"
-              stroke="#dec67f"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M98 84h54m-49-13h44m-44 26h44"
-              stroke="#dec67f"
-              fill="none"
-            />
-            <path
-              d="M107 126h36"
-              stroke="#dec67f"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          </g>
-          <g transform="rotate(13 195 94)">
-            <path d="M161 49h72v93h-72z" fill="#fff9ec" stroke="#d6c7a6" />
-            <path
-              d="M171 61h51v47h-51z"
-              fill="#b9ccbb"
-              stroke="#f4e5c4"
-              strokeWidth="5"
-              strokeDasharray="5 3"
-            />
-            <path d="m181 93 15-23 15 23Z" fill="#527055" />
-            <circle cx="213" cy="74" r="6" fill="#efce80" />
-            <path d="M172 119h48m-48 10h33" stroke="#b2a28a" strokeWidth="2" />
-          </g>
-        </>
-      ) : (
-        <>
-          <g transform="rotate(-7 102 105)">
-            <rect x="49" y="83" width="88" height="62" rx="3" fill="#b94b3b" />
-            <path d="M46 79h94v15H46z" fill="#cb6551" />
-            <path d="M88 79h13v66H88z" fill="#e9cb90" />
-            <path
-              d="M94 80C59 76 65 55 79 61q13 3 15 19c6-32 33-26 29-13q-4 13-29 13"
-              fill="none"
-              stroke="#dec18a"
-              strokeWidth="6"
-            />
-          </g>
-          <g transform="rotate(5 181 102)">
-            <rect x="137" y="63" width="78" height="85" rx="3" fill="#698669" />
-            <path d="M133 59h86v16h-86z" fill="#8ca185" />
-            <path d="M170 59h13v89h-13z" fill="#f6dfaf" />
-            <path
-              d="M177 60c-30-3-26-25-11-18q10 5 11 18c4-27 28-25 27-13q-1 10-27 13"
-              fill="none"
-              stroke="#eacb8b"
-              strokeWidth="5"
-            />
-          </g>
-          <g transform="rotate(12 231 118)">
-            <rect
-              x="206"
-              y="103"
-              width="53"
-              height="45"
-              rx="3"
-              fill="#e5b760"
-            />
-            <path d="M203 97h59v12h-59z" fill="#edc87d" />
-            <path d="M225 97h10v51h-10z" fill="#ad4637" />
-          </g>
-          <path
-            d="m107 36 4 10 11 1-9 7 3 10-9-6-9 6 3-10-9-7 11-1Z"
-            fill="#d9a34e"
-          />
-        </>
-      )}
-      <path d="m258 43 2 7 8 2-8 2-2 8-2-8-8-2 8-2Z" fill="#b88a46" />
-      <circle cx="38" cy="62" r="3" fill="#b88a46" />
-    </svg>
   );
 }
