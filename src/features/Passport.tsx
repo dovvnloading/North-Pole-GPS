@@ -597,7 +597,10 @@ export default function Passport({
       </div>
       {resetConfirm && (
         <div className="exp-inline-confirm">
-          <p>Clear the {stampMode} stamps saved on this device?</p>
+          <p>
+            Clear the {stampMode === "rehearsal" ? "practice-trip" : stampMode}{" "}
+            stamps saved on this device?
+          </p>
           <button
             onClick={() => {
               save([]);
@@ -738,7 +741,9 @@ export default function Passport({
         <span>
           {stampMode === "current"
             ? "Christmas Eve stamps"
-            : `${stampMode.charAt(0).toUpperCase() + stampMode.slice(1)} stamps are kept separately`}
+            : stampMode === "rehearsal"
+              ? "Practice-trip stamps are kept separately"
+              : "Past Christmas stamps are kept separately"}
         </span>
       </div>
       <dialog

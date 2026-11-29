@@ -15,6 +15,7 @@ import {
   createSleighTexture,
 } from "./textures";
 import type { GlobeProps } from "./types";
+import { fitGlobeDistance } from "./camera-fit";
 
 const vertexShader = `
   varying vec2 vUv;
@@ -224,6 +225,8 @@ export function createEarthScene(
   let frame = 0;
   let width = 1;
   let height = 1;
+  let canvasOffsetTop = 0;
+  let canvasOffsetLeft = 0;
   let targetDirection: THREE.Vector3 | null = null;
   let targetDistance: number | null = null;
   let lastZoom = Number.NaN;
@@ -246,13 +249,20 @@ export function createEarthScene(
     const rect = container.getBoundingClientRect();
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
+    canvasOffsetTop = container.offsetTop;
+    canvasOffsetLeft = container.offsetLeft;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    const newBase = 3.65 * Math.max(1, (height / width) * 0.95);
-    if (Math.abs(newBase - baseDistance) > 0.01) {
-      camera.position.multiplyScalar(newBase / baseDistance);
+    const newBase = fitGlobeDistance(width, height, camera.fov);
+    if (Math.abs(newBase - baseDistance) > 0.001) {
+      const ratio = newBase / baseDistance;
+      camera.position.multiplyScalar(ratio);
+      // A responsive resize can arrive during button-zoom/reset easing. Scale
+      // that destination too, so an old desktop radius cannot undo the new fit.
+      if (targetDistance !== null) targetDistance *= ratio;
       baseDistance = newBase;
     }
+    controls.maxDistance = Math.max(6.5, baseDistance / 0.7);
     renderer.setSize(width, height, false);
   }
   const observer = new ResizeObserver(resize);
@@ -471,7 +481,7 @@ export function createEarthScene(
       sleigh.position.clone().normalize().dot(worldDirection) > 0.08 &&
       projection.z < 1;
     label.style.opacity = visible ? "1" : "0";
-    label.style.transform = `translate(${Math.min(width - 175, Math.max(8, (projection.x * 0.5 + 0.5) * width + 32))}px, ${Math.max(8, (-projection.y * 0.5 + 0.5) * height - 24)}px)`;
+    label.style.transform = `translate(${canvasOffsetLeft + Math.min(width - 175, Math.max(8, (projection.x * 0.5 + 0.5) * width + 32))}px, ${canvasOffsetTop + Math.max(8, (-projection.y * 0.5 + 0.5) * height - 24)}px)`;
   }
   frame = requestAnimationFrame(render);
 
