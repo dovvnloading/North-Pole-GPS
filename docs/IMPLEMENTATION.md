@@ -95,7 +95,9 @@ The initial implementation was verified on the published GitHub Pages site in a 
 | Preferences | Distance selection, reduced-motion state, silent startup and preference reset were inspected. |
 | Runtime | No warnings or errors were reported by the browser console during this walkthrough. |
 
-The phone-width review found two presentation issues: the Santa illustration could overlap its card copy, and a 320px body minimum caused a 15px overflow when desktop scrollbars reduced the content viewport. The follow-up polish keeps the illustration in document flow, removes that minimum and compacts the smallest header. It also explicitly focuses the search input after the native dialog opens. The polish PR records the final deployed recheck.
+The phone-width review found two presentation issues: the Santa illustration could overlap its card copy, and a 320px body minimum caused a 15px overflow when desktop scrollbars reduced the content viewport. The follow-up polish keeps the illustration in document flow, removes that minimum and compacts the smallest header. It also explicitly focuses the search input after the native dialog opens.
+
+The deployed recheck confirmed that both search dialogs focus their inputs, the 390px Santa card has separate artwork and readable copy, and the 320px page fits its 305px content width without horizontal overflow. The Polar Post select fits its 197px available width. An 820px tablet viewport also fit without page overflow, the 600× speed option selected correctly, and the share action reported a copied journey link. A fresh compact-header load exposed a missing accessible name on the share icon when its text was hidden; the button now has an explicit label independent of that visual text.
 
 Real iOS/Android GPU behavior, assistive-technology testing, forced WebGL loss, denied-storage injection, measured transfer waterfalls and field performance remain separate validation work. No Lighthouse score, accessibility certification or frame-rate guarantee is implied by this review.
 

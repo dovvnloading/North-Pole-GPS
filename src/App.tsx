@@ -335,7 +335,11 @@ export default function App() {
               <Settings2 size={18} />
             </button>
             <span className="header-divider" />
-            <button className="share-button" onClick={() => void share()}>
+            <button
+              className="share-button"
+              aria-label="Share the magic"
+              onClick={() => void share()}
+            >
               <Share2 size={14} />
               <span>Share the magic</span>
             </button>
