@@ -1,30 +1,10 @@
 import { Component, type ReactNode } from "react";
-
-export class ErrorBoundary extends Component<
-  { children: ReactNode },
-  { failed: boolean }
-> {
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
+  static getDerivedStateFromError() { return { failed: true }; }
   render() {
-    if (this.state.failed)
-      return (
-        <main className="error-page">
-          <h1>This view couldn’t load.</h1>
-          <p>Your saved stamps are still on this device.</p>
-          <button
-            className="button primary"
-            onClick={() => window.location.reload()}
-          >
-            Reload SleighSignal
-          </button>
-          <a href="https://github.com/dovvnloading/North-Pole-GPS/issues">
-            Report an issue
-          </a>
-        </main>
-      );
-    return this.props.children;
+    return this.state.failed ? (
+      <main className="error-page"><h1>Tracker unavailable</h1><button onClick={() => window.location.reload()}>Reload</button></main>
+    ) : this.props.children;
   }
 }
