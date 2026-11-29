@@ -5,17 +5,19 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  color: #365344;
 }
-.earth-ambience {
+.earth-ground-shadow {
   position: absolute;
-  inset: 8% 6%;
   pointer-events: none;
+  width: 49%;
+  height: 6%;
+  left: 25.5%;
+  bottom: 6%;
+  border-radius: 50%;
+  background: #6e62452b;
+  filter: blur(15px);
   z-index: -1;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(60, 117, 147, 0.13),
-    transparent 60%
-  );
 }
 .earth-canvas {
   position: absolute;
@@ -30,49 +32,12 @@
   width: 100%;
   height: 100%;
   touch-action: none;
-  outline-offset: -4px;
+  outline-offset: -5px;
 }
 .earth-canvas canvas:focus-visible,
 .lite-map svg:focus-visible {
-  outline: 2px solid #9ddfc2;
-  border-radius: 8px;
-}
-.earth-orbit {
-  position: absolute;
-  border: 1px solid rgba(171, 201, 211, 0.075);
-  width: min(77%, 520px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.earth-orbit--outer {
-  width: min(87%, 660px);
-  border-style: dashed;
-  z-index: -1;
-}
-.earth-orbit span {
-  position: absolute;
-  left: 50%;
-  top: -18px;
-  transform: translateX(-50%);
-  font:
-    9px "Space Grotesk Variable",
-    monospace;
-  letter-spacing: 2px;
-  color: #6d8793;
-}
-.earth-orbit i {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  background: #a9c1ba;
-  top: 50%;
-  left: -3px;
-  border-radius: 50%;
-  opacity: 0.6;
+  outline: 3px solid #a44736;
+  border-radius: 14px;
 }
 .earth-sleigh-label {
   position: absolute;
@@ -80,35 +45,49 @@
   left: 0;
   will-change: transform;
   display: flex;
-  gap: 4px;
+  gap: 3px;
   flex-direction: column;
   pointer-events: none;
   width: max-content;
-  max-width: 200px;
-  filter: drop-shadow(0 2px 5px #061119);
+  max-width: 165px;
+  padding: 9px 12px 10px;
+  border: 1px solid #ddcdb1;
+  border-radius: 7px 12px 9px 11px;
+  background: #fff9ebf5;
+  box-shadow: 0 3px 10px #79624214;
+  transform-origin: center;
   transition: opacity 0.2s;
 }
+.earth-sleigh-label::before {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #fff9eb;
+  border-left: 1px solid #ddcdb1;
+  border-bottom: 1px solid #ddcdb1;
+  left: -5px;
+  top: 14px;
+  transform: rotate(45deg);
+}
+.earth-sleigh-title {
+  font: 600 16px/1.15 var(--font-display);
+  color: #994536;
+}
 .earth-sleigh-label > span:last-child {
-  color: #b7c4c5;
-  font-size: 10px;
-  letter-spacing: 0.01em;
+  color: #63705a;
+  font: 12px/1.4 var(--font-sans);
 }
-.earth-sleigh-callsign {
-  font:
-    10px "Space Grotesk Variable",
-    monospace;
-  letter-spacing: 1.7px;
-  color: #f4d4a1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.earth-sleigh-callsign i {
-  width: 4px;
-  height: 4px;
-  background: #f4d4a1;
-  border-radius: 100%;
-  box-shadow: 0 0 9px #e9bd7177;
+.earth-help {
+  position: absolute;
+  bottom: 1.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: #727560;
+  font: italic 16px/1.4 var(--font-display);
+  text-align: center;
+  white-space: nowrap;
 }
 .lite-map {
   width: 100%;
@@ -132,112 +111,79 @@
   cursor: pointer;
 }
 .lite-city:hover > circle:last-of-type {
-  fill: #b7f2d2;
+  fill: #ad4636;
   opacity: 1;
-  r: 3;
+  r: 3.5;
 }
 .lite-label {
-  fill: #d5eee2;
-  font:
-    11px "Inter Variable",
-    sans-serif;
+  fill: #42583f;
+  font: 600 22px var(--font-display);
   paint-order: stroke;
-  stroke: #122b35;
-  stroke-width: 3px;
+  stroke: #fcf6e7;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .lite-santa text {
-  fill: #fce4b4;
-  font:
-    9px "Space Grotesk Variable",
-    monospace;
-  letter-spacing: 1.4px;
+  fill: #963f31;
+  font: 600 24px var(--font-display);
   paint-order: stroke;
-  stroke: #102633;
-  stroke-width: 3px;
+  stroke: #fff8e7;
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
 .map-projection-label {
   position: absolute;
-  bottom: 9%;
+  bottom: 6%;
   left: 50%;
   transform: translateX(-50%);
-  font:
-    9px "Space Grotesk Variable",
-    monospace;
-  letter-spacing: 2px;
-  color: #78919a;
+  color: #7b745e;
+  font: italic 16px var(--font-display);
   white-space: nowrap;
+  pointer-events: none;
 }
 .map-fallback-note {
   position: absolute;
-  bottom: 2%;
+  bottom: 1%;
   left: 50%;
   transform: translateX(-50%);
-  padding: 6px 10px;
-  border-radius: 5px;
-  color: #b4cbd2;
-  font-size: 10px;
-  background: #0c202ccc;
+  padding: 6px 11px;
+  border-radius: 6px;
+  color: #6e6857;
+  font-size: 11px;
+  background: #fff8e5f0;
   width: max-content;
   max-width: 90%;
   text-align: center;
 }
 .lite-map--radar {
-  filter: saturate(0.65);
-}
-.radar-sweep {
-  position: absolute;
-  width: 55%;
-  aspect-ratio: 1;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 100%;
-  pointer-events: none;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 285deg,
-    rgba(111, 230, 180, 0.09) 355deg,
-    rgba(111, 230, 180, 0.25) 360deg
-  );
-  animation: radar-orbit 12s linear infinite;
-}
-@keyframes radar-orbit {
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-.earth-view--still .radar-sweep {
-  animation: none;
-  opacity: 0.4;
+  filter: none;
 }
 @media (max-width: 650px) {
   .earth-view {
     min-height: 270px;
   }
+  .earth-sleigh-title {
+    font-size: 14px;
+  }
+  .earth-sleigh-label {
+    max-width: 145px;
+    padding: 7px 10px;
+  }
   .earth-sleigh-label > span:last-child {
-    display: none;
+    font-size: 11px;
   }
-  .earth-sleigh-callsign {
-    font-size: 8px;
-    letter-spacing: 1px;
-  }
-  .earth-orbit--outer {
-    width: 82%;
+  .earth-help,
+  .map-projection-label {
+    font-size: 14px;
   }
   .map-projection-label {
-    font-size: 7px;
-    letter-spacing: 1.5px;
-    bottom: 13%;
+    bottom: 12%;
   }
   .map-fallback-note {
-    font-size: 9px;
+    font-size: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .radar-sweep {
-    animation: none;
-  }
   .earth-sleigh-label {
     transition: none;
   }

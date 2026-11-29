@@ -1,6 +1,5 @@
 import { geoEquirectangular, geoPath } from "d3-geo";
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { CITIES } from "../core/mission";
 import { LAND, seededRandom } from "./geography";
 
 function canvas(width: number, height: number) {
@@ -12,6 +11,7 @@ function canvas(width: number, height: number) {
   return { element, context };
 }
 
+/** An original painted atlas surface, deliberately unlike satellite imagery. */
 export function createEarthTextures() {
   const width = 2048;
   const height = 1024;
@@ -23,193 +23,272 @@ export function createEarthTextures() {
   const random = seededRandom();
 
   const sea = context.createLinearGradient(0, 0, 0, height);
-  sea.addColorStop(0, "#294c66");
-  sea.addColorStop(0.25, "#183d57");
-  sea.addColorStop(0.55, "#153950");
-  sea.addColorStop(0.82, "#17374c");
-  sea.addColorStop(1, "#476478");
+  sea.addColorStop(0, "#eee9d5");
+  sea.addColorStop(0.15, "#c4d8d4");
+  sea.addColorStop(0.45, "#a9cac8");
+  sea.addColorStop(0.7, "#b6d0cb");
+  sea.addColorStop(1, "#e3e3ce");
   context.fillStyle = sea;
   context.fillRect(0, 0, width, height);
 
-  // Low-contrast bathymetric-looking texture is artistic, not elevation data.
-  for (let i = 0; i < 4400; i++) {
-    context.strokeStyle = `rgba(80,151,169,${0.018 + random() * 0.025})`;
-    context.lineWidth = 0.6;
-    context.beginPath();
+  // Small, irregular brush marks soften the oceans into painted paper.
+  context.lineCap = "round";
+  for (let i = 0; i < 1900; i++) {
     const x = random() * width;
     const y = random() * height;
-    context.ellipse(
-      x,
-      y,
-      4 + random() * 45,
-      1 + random() * 9,
-      random(),
-      0,
-      Math.PI * 2,
-    );
+    context.strokeStyle = `rgba(247,242,222,${0.06 + random() * 0.09})`;
+    context.lineWidth = 1 + random() * 1.5;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.quadraticCurveTo(x + 8, y - 2, x + 16 + random() * 12, y);
     context.stroke();
   }
 
+  // A cream shore is the edge of a paper cutout, rather than an illuminated rim.
+  context.beginPath();
+  path(LAND);
+  context.strokeStyle = "#f0e6c9";
+  context.lineWidth = 6;
+  context.stroke();
   context.save();
   context.beginPath();
   path(LAND);
   context.clip();
   const land = context.createLinearGradient(0, 0, 0, height);
-  land.addColorStop(0, "#b2c7c5");
-  land.addColorStop(0.11, "#9db9b4");
-  land.addColorStop(0.2, "#57796c");
-  land.addColorStop(0.31, "#54765f");
-  land.addColorStop(0.39, "#a39b70");
-  land.addColorStop(0.46, "#738567");
-  land.addColorStop(0.54, "#416d5c");
-  land.addColorStop(0.63, "#85906c");
-  land.addColorStop(0.72, "#688976");
-  land.addColorStop(0.84, "#91aead");
-  land.addColorStop(1, "#d1d9d0");
+  land.addColorStop(0, "#e8e6ca");
+  land.addColorStop(0.16, "#b2bda0");
+  land.addColorStop(0.25, "#789a79");
+  land.addColorStop(0.36, "#8fa77e");
+  land.addColorStop(0.41, "#c4b682");
+  land.addColorStop(0.5, "#8ea079");
+  land.addColorStop(0.59, "#759775");
+  land.addColorStop(0.71, "#a4b08a");
+  land.addColorStop(0.83, "#b9c1a3");
+  land.addColorStop(1, "#eee9d5");
   context.fillStyle = land;
   context.fillRect(0, 0, width, height);
 
-  // Authored terrain coloration. Geography is exact to the underlying atlas;
-  // the muted relief treatment is decorative and deliberately not a satellite claim.
-  for (let i = 0; i < 55000; i++) {
-    const shade = random() > 0.5 ? "10,32,31" : "210,224,190";
-    context.fillStyle = `rgba(${shade},${0.035 + random() * 0.1})`;
-    const size = 1 + random() * 3.5;
-    context.fillRect(random() * width, random() * height, size, size * 0.65);
-  }
-  for (let i = 0; i < 850; i++) {
-    const x = random() * width;
-    const y = random() * height;
-    context.strokeStyle = `rgba(17,53,48,${0.05 + random() * 0.09})`;
-    context.lineWidth = 1 + random() * 2;
+  for (let i = 0; i < 150; i++) {
+    context.fillStyle =
+      i % 2 === 0 ? "rgba(53,100,70,.045)" : "rgba(246,235,192,.065)";
     context.beginPath();
-    context.moveTo(x, y);
-    context.bezierCurveTo(x + 20, y - 13, x + 35, y + 14, x + 65, y - 3);
-    context.stroke();
+    context.ellipse(
+      random() * width,
+      random() * height,
+      15 + random() * 85,
+      8 + random() * 30,
+      random() * 3,
+      0,
+      Math.PI * 2,
+    );
+    context.fill();
+  }
+
+  // Tiny firs are illustrations, not a map of actual vegetation.
+  const forests = [
+    [-120, 56],
+    [-110, 58],
+    [-100, 54],
+    [-80, 52],
+    [-65, 48],
+    [12, 61],
+    [24, 57],
+    [42, 58],
+    [60, 58],
+    [84, 57],
+    [105, 58],
+    [127, 55],
+    [-70, -37],
+    [151, -30],
+    [29, -7],
+    [-65, -8],
+  ];
+  for (const [lon, lat] of forests) {
+    const point = projection([lon, lat]);
+    if (!point) continue;
+    for (let i = 0; i < 3; i++) {
+      const x = point[0] + i * 12 - 11;
+      const y = point[1] + (i % 2) * 5;
+      context.strokeStyle = "rgba(69,91,57,.45)";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(x, y + 4);
+      context.lineTo(x, y + 12);
+      context.stroke();
+      context.fillStyle = "rgba(46,93,64,.46)";
+      context.beginPath();
+      context.moveTo(x, y - 15);
+      context.lineTo(x - 8, y + 6);
+      context.lineTo(x + 8, y + 6);
+      context.closePath();
+      context.fill();
+      context.fillStyle = "rgba(236,236,207,.45)";
+      context.beginPath();
+      context.moveTo(x, y - 15);
+      context.lineTo(x - 4, y - 4);
+      context.lineTo(x + 4, y - 4);
+      context.closePath();
+      context.fill();
+    }
   }
   context.restore();
   context.beginPath();
   path(LAND);
-  context.strokeStyle = "rgba(136,182,174,.4)";
-  context.lineWidth = 1.5;
+  context.lineWidth = 1.1;
+  context.strokeStyle = "rgba(67,102,76,.4)";
   context.stroke();
 
-  // A very fine instrument grid lives in the surface, not above all UI.
-  context.strokeStyle = "rgba(143,186,199,.11)";
-  context.lineWidth = 0.7;
-  for (let lon = -180; lon < 180; lon += 15) {
-    const x = ((lon + 180) / 360) * width;
-    context.beginPath();
-    context.moveTo(x, 0);
-    context.lineTo(x, height);
-    context.stroke();
-  }
-  for (let lat = -75; lat <= 75; lat += 15) {
-    const y = ((90 - lat) / 180) * height;
-    context.beginPath();
-    context.moveTo(0, y);
-    context.lineTo(width, y);
-    context.stroke();
+  // Fine, deterministic fibres give the sphere the finish of a painted toy.
+  for (let i = 0; i < 33000; i++) {
+    context.fillStyle =
+      random() > 0.5 ? "rgba(255,249,228,.07)" : "rgba(56,72,51,.035)";
+    context.fillRect(
+      random() * width,
+      random() * height,
+      1 + random() * 2.5,
+      0.8 + random(),
+    );
   }
 
-  const lights = canvas(width, height);
-  lights.context.fillStyle = "#000";
-  lights.context.fillRect(0, 0, width, height);
-  CITIES.forEach((city) => {
-    const [cx, cy] = projection([city.lon, city.lat]) ?? [0, 0];
-    const glow = lights.context.createRadialGradient(cx, cy, 0, cx, cy, 6);
-    glow.addColorStop(0, "rgba(255,225,152,.55)");
-    glow.addColorStop(0.35, "rgba(244,181,79,.15)");
-    glow.addColorStop(1, "rgba(240,170,70,0)");
-    lights.context.fillStyle = glow;
-    lights.context.fillRect(cx - 6, cy - 6, 12, 12);
-    for (let i = 0; i < 20; i++) {
-      const x = cx + (random() - 0.5) * 7;
-      const y = cy + (random() - 0.5) * 5;
-      lights.context.fillStyle = `rgba(255,218,141,${0.2 + random() * 0.8})`;
-      lights.context.fillRect(x, y, 0.5 + random(), 0.5 + random());
-    }
-  });
+  context.font = "italic 24px Georgia, serif";
+  context.textAlign = "center";
+  context.fillStyle = "rgba(67,106,104,.55)";
+  const oceanNames: [string, number, number][] = [
+    ["Pacific Ocean", -137, 0],
+    ["Atlantic Ocean", -33, 22],
+    ["Indian Ocean", 77, -23],
+  ];
+  for (const [name, lon, lat] of oceanNames) {
+    const point = projection([lon, lat]);
+    if (point) context.fillText(name, point[0], point[1]);
+  }
 
   const map = new CanvasTexture(element);
   map.colorSpace = SRGBColorSpace;
-  const night = new CanvasTexture(lights.element);
-  night.colorSpace = SRGBColorSpace;
-  return { map, night };
+  return { map };
 }
 
 export function createPointTexture() {
   const { element, context } = canvas(64, 64);
-  const gradient = context.createRadialGradient(32, 32, 0, 32, 32, 30);
-  gradient.addColorStop(0, "rgba(255,255,255,1)");
-  gradient.addColorStop(0.12, "rgba(255,255,255,.95)");
-  gradient.addColorStop(0.32, "rgba(255,255,255,.35)");
-  gradient.addColorStop(1, "rgba(255,255,255,0)");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 64, 64);
-  return new CanvasTexture(element);
+  context.fillStyle = "#fff5df";
+  context.beginPath();
+  context.arc(32, 32, 24, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#89664d";
+  context.beginPath();
+  context.arc(32, 32, 13, 0, Math.PI * 2);
+  context.fill();
+  const texture = new CanvasTexture(element);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
 }
 
+/** Original paper-sticker illustration of Santa in a cranberry-red sleigh. */
 export function createSleighTexture() {
   const { element, context } = canvas(256, 256);
-  const glow = context.createRadialGradient(128, 128, 15, 128, 128, 120);
-  glow.addColorStop(0, "rgba(255,209,129,.32)");
-  glow.addColorStop(0.5, "rgba(255,209,129,.08)");
-  glow.addColorStop(1, "rgba(255,209,129,0)");
-  context.fillStyle = glow;
-  context.fillRect(0, 0, 256, 256);
-  context.strokeStyle = "rgba(250,217,155,.6)";
-  context.lineWidth = 2;
+  context.shadowColor = "rgba(87,65,39,.22)";
+  context.shadowBlur = 12;
+  context.shadowOffsetY = 6;
+  context.fillStyle = "#fff8e6";
   context.beginPath();
-  context.arc(128, 128, 77, 0, Math.PI * 2);
+  context.arc(128, 128, 85, 0, Math.PI * 2);
+  context.fill();
+  context.shadowColor = "transparent";
+  context.strokeStyle = "#dcc8a5";
+  context.lineWidth = 2;
   context.stroke();
-  context.fillStyle = "#ffe6b6";
-  context.strokeStyle = "#ffe6b6";
-  context.lineWidth = 6;
   context.lineCap = "round";
   context.lineJoin = "round";
-  // Original compact sleigh pictogram: runner, cabin, gift and guiding spark.
+
+  context.strokeStyle = "#b78c48";
+  context.lineWidth = 7;
   context.beginPath();
-  context.moveTo(76, 148);
-  context.lineTo(169, 148);
-  context.quadraticCurveTo(185, 148, 187, 133);
+  context.moveTo(67, 165);
+  context.lineTo(174, 165);
+  context.quadraticCurveTo(194, 165, 194, 149);
   context.stroke();
   context.beginPath();
-  context.moveTo(84, 120);
-  context.lineTo(99, 138);
-  context.lineTo(153, 138);
-  context.quadraticCurveTo(169, 135, 171, 111);
-  context.lineTo(152, 117);
-  context.lineTo(116, 117);
-  context.lineTo(109, 100);
-  context.lineTo(83, 100);
+  context.moveTo(94, 145);
+  context.lineTo(88, 165);
+  context.moveTo(155, 146);
+  context.lineTo(162, 165);
+  context.stroke();
+
+  // Santa's coat, smiling face, soft beard and hat.
+  context.fillStyle = "#b54435";
+  context.beginPath();
+  context.ellipse(117, 117, 26, 28, -0.12, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#edbd91";
+  context.beginPath();
+  context.arc(119, 85, 16, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#fff5de";
+  context.beginPath();
+  context.moveTo(102, 88);
+  context.quadraticCurveTo(119, 130, 136, 88);
+  context.quadraticCurveTo(119, 98, 102, 88);
+  context.fill();
+  context.fillStyle = "#b54435";
+  context.beginPath();
+  context.moveTo(100, 77);
+  context.quadraticCurveTo(111, 45, 141, 61);
+  context.lineTo(130, 78);
   context.closePath();
   context.fill();
+  context.strokeStyle = "#fff5de";
+  context.lineWidth = 8;
   context.beginPath();
-  context.moveTo(103, 138);
-  context.lineTo(100, 148);
-  context.moveTo(149, 138);
-  context.lineTo(153, 148);
+  context.moveTo(101, 78);
+  context.quadraticCurveTo(117, 72, 132, 78);
   context.stroke();
-  context.fillRect(121, 94, 22, 22);
-  context.strokeStyle = "#283b40";
+  context.beginPath();
+  context.arc(142, 62, 6, 0, Math.PI * 2);
+  context.fillStyle = "#fff5de";
+  context.fill();
+  context.fillStyle = "#4b4637";
+  context.beginPath();
+  context.arc(116, 84, 1.4, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.arc(126, 84, 1.4, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#dc9679";
+  context.beginPath();
+  context.arc(121, 90, 3, 0, Math.PI * 2);
+  context.fill();
+
+  // A gift tucked behind the curved sleigh body.
+  context.fillStyle = "#7d996d";
+  context.fillRect(145, 105, 27, 29);
+  context.fillStyle = "#e8c580";
+  context.fillRect(156, 105, 5, 29);
+  context.fillRect(145, 115, 27, 5);
+  context.strokeStyle = "#d7b674";
   context.lineWidth = 3;
   context.beginPath();
-  context.moveTo(132, 95);
-  context.lineTo(132, 114);
+  context.ellipse(152, 104, 7, 4, 0.6, 0, Math.PI * 2);
+  context.ellipse(164, 103, 7, 4, -0.6, 0, Math.PI * 2);
   context.stroke();
-  context.fillStyle = "#fff9e6";
+  context.fillStyle = "#bd4d3b";
   context.beginPath();
-  context.moveTo(177, 79);
-  context.lineTo(180, 88);
-  context.lineTo(189, 91);
-  context.lineTo(180, 94);
-  context.lineTo(177, 103);
-  context.lineTo(174, 94);
-  context.lineTo(165, 91);
-  context.lineTo(174, 88);
+  context.moveTo(72, 123);
+  context.quadraticCurveTo(78, 147, 99, 149);
+  context.lineTo(157, 149);
+  context.quadraticCurveTo(179, 147, 181, 117);
+  context.lineTo(168, 123);
+  context.lineTo(99, 127);
+  context.lineTo(89, 113);
+  context.lineTo(71, 113);
   context.closePath();
   context.fill();
+  context.strokeStyle = "#e1b86e";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(91, 136);
+  context.quadraticCurveTo(128, 144, 165, 135);
+  context.stroke();
+
   const texture = new CanvasTexture(element);
   texture.colorSpace = SRGBColorSpace;
   return texture;

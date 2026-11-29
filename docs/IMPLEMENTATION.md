@@ -13,7 +13,7 @@ This document describes the implementation introduced after the planning bluepri
 | Mission engine | `src/core/mission.ts`                                    | UTC schedule, phases, deterministic spherical position, delivery counts, city status, search and recent dispatches. |
 | Clock adapter  | `src/components/useMission.ts`                           | Current device time and independent rehearsal cursor, play/pause, speed and seeking.                                |
 | Tracker        | `src/components/Tracker.tsx`                             | Mission status, countdown, timeline, route controls and search entry points.                                        |
-| 3D rendering   | `src/renderers/earth-scene.ts`                           | Persistent WebGL2 scene, camera controls, sun/atmosphere, city points, route and sleigh.                            |
+| 3D rendering   | `src/renderers/earth-scene.ts`                           | Persistent WebGL2 toy globe, camera controls, painted land, city points, optional route and sleigh.                            |
 | Map fallback   | `src/renderers/LiteMap.tsx`                              | Local SVG geographic projection, route, city selection, keyboard/drag controls and radar treatment.                 |
 | Artwork        | `src/renderers/textures.ts`, `src/features/`             | Original code-generated terrain styling, sleigh, village, city cards and game illustrations.                        |
 | Experiences    | `src/features/Village.tsx`, `Passport.tsx`, `Arcade.tsx` | Interactive village, collectible city stamps and a complete Gift Sort game.                                         |
@@ -37,11 +37,11 @@ See [data provenance and limits](../src/core/DATA-NOTES.md) for the frozen-offse
 
 ## 3. Globe and low-power behavior
 
-The Earth is a Three.js sphere whose surface is generated locally from Natural Earth’s 1:110m land geometry. The ocean/land texture, lights, relief-like treatment, atmosphere and sleigh pictogram are original illustrative artwork. No satellite imagery, proprietary map tiles or live flight data is implied. The shader uses an approximate Christmas-season solar direction for day/night shading.
+The Earth is a Three.js sphere whose surface is generated locally from Natural Earth’s 1:110m land geometry. The ocean/land texture, paper-cut treatment and Santa sleigh sticker are original illustrative artwork. Fixed soft studio lighting makes the globe look like a painted toy. No day/night display, satellite imagery, proprietary map tiles or live flight data is implied.
 
 The scene is created once per mounted renderer. Changing mission time updates references and small geometry; it does not recreate the WebGL context. The camera responds to manual orbit, selected cities and Follow Santa. Manual exploration releases tracking. The rendering path caps device pixel ratio at 1.5, targets at most 30 frames per second in small viewports, skips hidden-tab drawing, and disposes geometry, materials and textures on unmount.
 
-WebGL2 creation failure or context loss switches to the local SVG map. Both views have ordinary textual mission details outside the canvas. Reduced motion removes camera easing and animated radar sweep. Camera behavior, GPU compatibility and actual battery use still require device-level evaluation; a frame cap is not a performance guarantee.
+WebGL2 creation failure or context loss switches to the local SVG map. Both views have ordinary textual mission details outside the canvas. Reduced motion removes camera easing and decorative movement. Camera behavior, GPU compatibility and actual battery use still require device-level evaluation; a frame cap is not a performance guarantee.
 
 ## 4. Local persistence and privacy
 
@@ -79,7 +79,7 @@ The original 300 KB essential/1 MB default-experience targets remain optimizatio
 
 These are release checks, not statements that all devices or assistive technologies have already been verified. Record observed evidence in the implementation PR and release notes.
 
-### Live review — November 29, 2026
+### Historical review of the first visual release — November 29, 2026
 
 The initial implementation was verified on the published GitHub Pages site in a connected desktop Chrome browser. Responsive checks used 390 × 844 and 320 × 740 CSS-pixel viewports; these are browser layout checks, not physical-phone testing.
 
@@ -123,7 +123,13 @@ Review Action updates before changing these pins. Production uses the Pages proj
 
 For rollback, revert the faulty source change with a reviewed commit on `main` and let the same workflow rebuild and republish. Verify both the application and its route revision after rollback. Do not force-push production history or move a branch under a running deployment.
 
-## 7. Scope beyond this release
+## 7. Storybook design reset
+
+The visual redesign replaces the dark mission dashboard with a warm paper-and-illustration experience. The landing page has original Santa-and-Rudolph artwork and two primary actions. The atlas uses a painted toy globe and a postcard-style location story. Route lines are optional; practice playback appears only during a practice trip. Detailed stops and technical totals move into a searchable journey dialog. All four experiences share cream paper, cranberry red, pine green, tactile buttons, Fraunces headings and Nunito Sans text. See [design direction](DESIGN-RESET.md).
+
+The deterministic flight engine, arrival rules, sharing, local collections and accessibility behavior are retained. The existing browser review above describes the earlier visual release; the redesign PR records its own deployed visual and interaction review.
+
+## 8. Scope beyond this release
 
 The longer-term blueprint includes installable/offline behavior, a versioned external season index, expanded translations, generated chronicles, deeper mini-games and cinematic SleighCam scenes. Those should be developed in focused follow-up PRs. This implementation does not add a service worker, networked multiplayer, public leaderboard, real-time backend, visitor tracking or actual live camera.
 

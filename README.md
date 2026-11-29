@@ -1,8 +1,8 @@
 # SleighSignal
 
-### The world is waiting. Follow the magic.
+### A little closer to Christmas.
 
-A cinematic Christmas mission control, built for the open web. Explore an interactive Earth, follow Santa’s fictional 2026 journey, find a city’s arrival window, visit the North Pole, collect a little wonder, and lend a hand in the workshop.
+A warm, illustrated Christmas adventure. Find Santa on a painted toy globe, peek into his cozy village, collect postcard stamps, and lend a mitten in the workshop. The cream paper, gouache artwork, large buttons and friendly words are designed for families exploring together.
 
 **GitHub Pages address:** [dovvnloading.github.io/North-Pole-GPS](https://dovvnloading.github.io/North-Pole-GPS/)
 
@@ -12,10 +12,9 @@ The site is published by the **Publish SleighSignal** workflow after its checks 
 
 | Experience             | What it does                                                                                                                             |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mission Control**    | A rotatable Earth, original atmosphere and city lights, route arcs, sleigh marker, current/next stop, progress, distance and dispatches. |
+| **Follow Santa** | A painted toy globe, Santa sleigh sticker, simple camera controls and a postcard from the current stop. |
 | **Find your city**     | Search 191 supported destinations and inspect a fictional arrival window in the city’s own time zone. No location permission.            |
-| **Flight rehearsal**   | Explore the whole mission with pause, playback speeds and a scrubber; return to the current date at any time.                            |
-| **Aurora Radar**       | An alternative geographic view of the same mission state.                                                                                |
+| **Practice trip**   | Explore the whole mission with pause, playback speeds and a scrubber; return to the current date at any time.                            |
 | **North Pole Village** | An original illustrated village with interactive workshop, stables, observatory and dispatch locations.                                  |
 | **Christmas Passport** | Explore city cards and collect stamps after the mission visits them. Current-mission and rehearsal collections stay separate.            |
 | **Elf Arcade**         | Gift Sort: twelve parcels, three destinations, keyboard or touch, with no time pressure.                                                 |
@@ -72,8 +71,8 @@ City coordinates are approximate, gift totals are illustrative, and local-date f
 ## Controls and comfort
 
 - Drag the globe to explore; use its zoom controls or scroll. Arrow keys rotate the focused globe, and `+`/`−` zoom it.
-- **Follow Santa** returns the camera to the flight. Manual exploration releases the follow lock.
-- Select a destination through search or a map marker.
+- **Find Santa** returns the camera to the flight. Manual exploration releases the follow lock.
+- Select a destination through **Find my town** or a map marker. Route visibility, reset and big-screen view live in **Map options**. Detailed stops are under **All the places on Santa’s list**.
 - Sound starts off. Optional atmosphere is synthesized locally and can be turned off at any time.
 - The interface respects reduced motion, offers the lightweight map, and keeps mission information in ordinary text outside the canvas.
 - Gift Sort accepts `1`, `2` and `3` while the game has focus. Pause whenever you like.
@@ -86,8 +85,9 @@ SleighSignal has no account, analytics SDK, ad network, public chat or server-si
 
 ## Architecture and contributing
 
-The application uses React, TypeScript and Vite; Three.js renders the Earth, and D3/TopoJSON provide bundled geographic geometry. One deterministic mission engine feeds every experience. Most graphics are original SVG/Canvas artwork, and essential resources are self-hosted.
+The application uses React, TypeScript and Vite; Three.js renders the Earth, and D3/TopoJSON provide bundled geographic geometry. One deterministic mission engine feeds every experience. Most graphics are original SVG/Canvas artwork; the hero is an original generated paper-collage illustration. Fonts and essential resources are self-hosted.
 
+- [Warm storybook design direction](docs/DESIGN-RESET.md)
 - [Implementation and verification guide](docs/IMPLEMENTATION.md)
 - [Product and experience blueprint](docs/PRODUCT-BLUEPRINT.md)
 - [Proposed architecture](docs/ARCHITECTURE.md)

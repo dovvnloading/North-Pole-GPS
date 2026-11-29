@@ -87,7 +87,7 @@ export default function LiteMap(props: GlobeProps) {
       <svg
         ref={svg}
         viewBox="0 0 960 540"
-        aria-label="World route map. Drag or use left and right arrows to explore. Use the destination list to select a city."
+        aria-label="Santa's paper atlas. Drag or use the left and right arrows to explore. Choose a city from the destination list to find its Christmas visit."
         role="img"
         tabIndex={0}
         onKeyDown={(event) => {
@@ -134,13 +134,22 @@ export default function LiteMap(props: GlobeProps) {
       >
         <defs>
           <radialGradient id="lite-ocean">
-            <stop offset="0" stopColor="#163446" />
-            <stop offset="1" stopColor="#091d2b" />
+            <stop offset="0" stopColor="#f5ecd7" />
+            <stop offset="1" stopColor="#e8d9bb" />
           </radialGradient>
           <linearGradient id="lite-land" x1="0" y1="0" x2="0.5" y2="1">
-            <stop offset="0" stopColor="#526b66" />
-            <stop offset="1" stopColor="#294b4b" />
+            <stop offset="0" stopColor="#acbc93" />
+            <stop offset="1" stopColor="#789b7c" />
           </linearGradient>
+          <pattern
+            id="atlas-paper"
+            patternUnits="userSpaceOnUse"
+            width="7"
+            height="7"
+          >
+            <circle cx="1" cy="2" r=".45" fill="#7b6b48" opacity=".1" />
+            <path d="M4 5h1.5" stroke="#fff9e8" strokeWidth=".8" opacity=".5" />
+          </pattern>
           <clipPath id="map-clip">
             <path d={globePath ?? ""} />
           </clipPath>
@@ -148,40 +157,45 @@ export default function LiteMap(props: GlobeProps) {
         <path
           d={globePath ?? ""}
           fill="url(#lite-ocean)"
-          stroke="#46626d"
-          strokeOpacity="0.4"
+          stroke="#bba67f"
+          strokeOpacity="0.7"
+          strokeWidth="1.5"
         />
         <g clipPath="url(#map-clip)">
           <path
             d={path(LAND) ?? ""}
             fill="url(#lite-land)"
-            stroke="#73928b"
-            strokeWidth="0.65"
+            stroke="#6f8967"
+            strokeWidth="0.9"
             strokeOpacity="0.65"
           />
           <path
             d={path(GRATICULE) ?? ""}
             fill="none"
-            stroke="#9ab7bd"
+            stroke="#8c784f"
             strokeOpacity="0.12"
             strokeWidth="0.6"
           />
+          <path d={globePath ?? ""} fill="url(#atlas-paper)" />
           {showRoute && (
             <>
               <path
                 d={path(allRoute) ?? ""}
                 fill="none"
-                stroke="#9ad8bc"
-                strokeOpacity="0.3"
-                strokeWidth="1.1"
-                strokeDasharray="3 5"
+                stroke="#997a53"
+                strokeOpacity="0.35"
+                strokeWidth="1.3"
+                strokeDasharray="1 5"
+                strokeLinecap="round"
               />
               <path
                 d={path(completed) ?? ""}
                 fill="none"
-                stroke="#c8a675"
-                strokeOpacity="0.85"
-                strokeWidth="1.8"
+                stroke="#b65342"
+                strokeOpacity="0.8"
+                strokeWidth="2"
+                strokeDasharray="2 4"
+                strokeLinecap="round"
               />
             </>
           )}
@@ -202,43 +216,52 @@ export default function LiteMap(props: GlobeProps) {
                 </title>
                 <circle r={selected ? 9 : 6} fill="transparent" />
                 {selected && (
-                  <circle r="7" stroke="#9ce8c4" strokeWidth="1" fill="none" />
+                  <circle
+                    r="8"
+                    stroke="#a44937"
+                    strokeWidth="1.5"
+                    fill="#fff8e2"
+                  />
                 )}
                 <circle
                   r={selected ? 3 : 1.8}
-                  fill={selected ? "#a2f8d6" : "#d2b98a"}
-                  opacity={selected ? 1 : 0.65}
+                  fill={selected ? "#ad4938" : "#826848"}
+                  opacity={selected ? 1 : 0.7}
                 />
                 {selected && (
-                  <text className="lite-label" x="12" y="4">
+                  <text className="lite-label" x="13" y="6">
                     {city.name}
                   </text>
                 )}
               </g>
             );
           })}
-          {santa && (
-            <g
-              transform={`translate(${santa[0]},${santa[1]})`}
-              className="lite-santa"
-            >
-              <circle
-                r="15"
-                fill="#f7d8a5"
-                fillOpacity="0.1"
-                stroke="#f7d8a5"
-                strokeOpacity="0.45"
-              />
-              <circle r="5" fill="#ffdfa6" stroke="#fff6df" strokeWidth="1" />
-              <text x="22" y="4">
-                SANTA–01
-              </text>
-            </g>
-          )}
         </g>
+        {santa && (
+          <g
+            transform={`translate(${santa[0]},${santa[1]})`}
+            className="lite-santa"
+          >
+            <circle r="21" fill="#fff8e5" stroke="#cfb78d" strokeWidth="1.5" />
+            <rect x="-12" y="-6" width="24" height="21" rx="2" fill="#b94b39" />
+            <path d="M-14-8H14V-1H-14Z" fill="#c45b46" />
+            <path d="M-2-8H2V15H-2Z" fill="#edd092" />
+            <path
+              d="M0-8C-17-8-10-20-3-14L0-8C17-8 10-20 3-14Z"
+              fill="none"
+              stroke="#c19b53"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <text x="29" y="7">
+              {mission.phase === "flight" ? "Santa’s here!" : "North Pole"}
+            </text>
+          </g>
+        )}
       </svg>
-      {theme === "radar" && <div className="radar-sweep" aria-hidden="true" />}
-      <span className="map-projection-label">NATURAL EARTH · GLOBAL VIEW</span>
+      <span className="map-projection-label">
+        A little atlas. A whole world of Christmas.
+      </span>
     </div>
   );
 }

@@ -30,17 +30,17 @@ export default function SearchDialog({
     ).slice(0, 40);
   }, [query]);
   return (
-    <Modal title="Find your corner of the world" onClose={onClose}>
+    <Modal title="Find your place in the story" onClose={onClose}>
       <p className="dialog-intro">
-        Pick a city to discover its place in Santa’s journey. No location
-        permission needed.
+        Choose your city or a nearby stop. Let’s see when the sleigh is coming
+        by.
       </p>
       <div className="search-input-wrap">
         <Search size={20} />
         <input
           data-dialog-initial-focus
           aria-label="Search cities or countries"
-          placeholder="Search a city or country…"
+          placeholder="Try a city or country…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -57,7 +57,7 @@ export default function SearchDialog({
       <div className="search-label eyebrow">
         {query
           ? `${matches.length}${matches.length === 40 ? "+" : ""} matching destinations`
-          : "A few places to start"}
+          : "Where shall we go?"}
       </div>
       <div className="search-results">
         {matches.map((city) => (
@@ -80,7 +80,7 @@ export default function SearchDialog({
         {matches.length === 0 && (
           <div className="empty-state">
             <MapPin size={30} />
-            <h3>No stop found just yet.</h3>
+            <h3>We haven’t found that place yet.</h3>
             <p>
               Try a nearby major city or search by country. This flight visits{" "}
               {CITIES.length} curated destinations.
@@ -92,7 +92,7 @@ export default function SearchDialog({
         )}
       </div>
       <div className="dialog-footnote">
-        City-level estimates are part of our fictional Christmas journey.
+        Arrival times are part of our make-believe Christmas journey.
       </div>
     </Modal>
   );
