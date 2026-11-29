@@ -1,8 +1,8 @@
 # SleighSignal
 
-### A little closer to Christmas.
+### Santa, a village, stamps, and Gift Sort.
 
-A warm, illustrated Christmas adventure. Find Santa on a painted toy globe, peek into his cozy village, collect postcard stamps, and lend a mitten in the workshop. The cream paper, gouache artwork, large buttons and friendly words are designed for families exploring together.
+A desktop Christmas experience with a globe, an illustrated village, a stamp collection, and an untimed matching game. One navigation bar leads directly to each activity. Story details, credits, and preferences open on demand.
 
 **GitHub Pages address:** [dovvnloading.github.io/North-Pole-GPS](https://dovvnloading.github.io/North-Pole-GPS/)
 
@@ -72,10 +72,11 @@ City coordinates are approximate, gift totals are illustrative, and local-date f
 
 - Drag the globe to explore; use its zoom controls or scroll. Arrow keys rotate the focused globe, and `+`/`−` zoom it.
 - **Find Santa** returns the camera to the flight. Manual exploration releases the follow lock.
-- Select a destination through **Find my town** or a map marker. Route visibility, reset and big-screen view live in **Map options**. Detailed stops are under **All the places on Santa’s list**.
-- Sound starts off. Optional atmosphere is synthesized locally and can be turned off at any time.
+- Select a destination through **Find a city** or a map marker. Route visibility, reset and big-screen view live in **More map options**. Detailed stops are under **All stops**.
+- Sound starts off. Optional bell tones are synthesized locally and can be turned off at any time.
 - The interface respects reduced motion, offers the lightweight map, and keeps mission information in ordinary text outside the canvas.
-- Gift Sort accepts `1`, `2` and `3` while the game has focus. Pause whenever you like.
+- Gift Sort accepts `1`, `2` and `3` while the game has focus. Wrong guesses keep the gift for a retry; first matches earn 100 points and corrected matches earn 50. Pause whenever you like.
+- Stamps offers a **Practice visit** for destinations Santa has not reached. It opens that destination’s practice collection and then enables **Collect stamp**. Current and practice collections stay separate.
 
 Accessibility is a design goal, not a certification claim. The project still needs continued testing across real devices and assistive technologies as it evolves.
 
@@ -87,7 +88,8 @@ SleighSignal has no account, analytics SDK, ad network, public chat or server-si
 
 The application uses React, TypeScript and Vite; Three.js renders the Earth, and D3/TopoJSON provide bundled geographic geometry. One deterministic mission engine feeds every experience. Seven original generated paper-collage illustrations, twelve custom SVG paper icons, and precise local geographic drawings form one visual system. All illustration prompts and production metadata are recorded in [the art notes](docs/PAPER-ART.md). Fonts and essential resources are self-hosted.
 
-- [Paper world makeover and verification](docs/PAPER_WORLD_MAKEOVER.md)
+- [Desktop declutter review and verification](docs/UI-DECLUTTER.md)
+- [Earlier paper world makeover](docs/PAPER_WORLD_MAKEOVER.md)
 - [Original illustration collection](docs/PAPER-ART.md)
 - [Warm storybook design direction](docs/DESIGN-RESET.md)
 - [Implementation and verification guide](docs/IMPLEMENTATION.md)
@@ -96,7 +98,7 @@ The application uses React, TypeScript and Vite; Three.js renders the Earth, and
 - [Longer-term delivery plan](docs/DELIVERY-PLAN.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-The original blueprint is the roadmap; the implementation guide distinguishes shipped functionality from later ideas. Keep contributions focused, include checks for changed mission logic, and document asset sources. High-impact UI changes should include desktop and mobile verification. Preserve the simulation labels and the usable fallback map.
+The original blueprint is the roadmap; the implementation guide distinguishes shipped functionality from later ideas. Keep contributions focused, include checks for changed mission logic, and document asset sources. High-impact UI changes should include desktop verification. The current design prioritizes desktop. Preserve the simulation labels and the usable fallback map.
 
 ## License
 

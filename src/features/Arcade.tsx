@@ -1,90 +1,40 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
-  ArrowRight,
   Check,
   Gift,
-  Keyboard,
   Moon,
   Pause,
   Play,
   RotateCcw,
   Snowflake,
-  Sparkles,
   Star,
-  Trophy,
 } from "lucide-react";
-import PaperIcon from "../components/PaperIcon";
-import "./experiences.css";
+import {
+  completeDelivery,
+  createRound,
+  DESTINATION_NAMES,
+  sortGift,
+  toggleRoundPause,
+  type Destination,
+  type GiftRound,
+} from "../core/gift-sort";
+import "./arcade-play.css";
 
-type Destination = "aurora" | "midnight" | "starlight";
-type Round = {
-  status: "ready" | "playing" | "paused" | "finished";
-  index: number;
-  score: number;
-  streak: number;
-  bestStreak: number;
-  feedback: string;
-  lastCorrect: boolean | null;
-  sequence: Destination[];
-};
 const destinations = [
-  {
-    id: "aurora" as const,
-    name: "Aurora",
-    sub: "For the northern lights",
-    icon: Snowflake,
-    key: "1",
-  },
-  {
-    id: "midnight" as const,
-    name: "Midnight",
-    sub: "For the moonlit houses",
-    icon: Moon,
-    key: "2",
-  },
-  {
-    id: "starlight" as const,
-    name: "Starlight",
-    sub: "For the twinkly rooftops",
-    icon: Star,
-    key: "3",
-  },
+  { id: "aurora" as const, icon: Snowflake, key: "1" },
+  { id: "midnight" as const, icon: Moon, key: "2" },
+  { id: "starlight" as const, icon: Star, key: "3" },
 ];
-const starter: Destination[] = [
-  "aurora",
-  "starlight",
-  "midnight",
-  "aurora",
-  "midnight",
-  "starlight",
-  "starlight",
-  "aurora",
-  "midnight",
-  "starlight",
-  "aurora",
-  "midnight",
-];
-function initialRound(): Round {
-  return {
-    status: "ready",
-    index: 0,
-    score: 0,
-    streak: 0,
-    bestStreak: 0,
-    feedback: "There’s no timer. Take your time and enjoy yourself.",
-    lastCorrect: null,
-    sequence: [...starter],
-  };
-}
-
 let memoryBest = 0;
 let bestStorageAvailable = true;
 function readBest() {
   try {
-    const n = Number(localStorage.getItem("sleighsignal:gift-sort:best:v1"));
+    const score = Number(
+      localStorage.getItem("sleighsignal:gift-sort:best:v1"),
+    );
     return Math.max(
       memoryBest,
-      Number.isInteger(n) && n >= 0 && n <= 1200 ? n : 0,
+      Number.isInteger(score) && score >= 0 && score <= 1200 ? score : 0,
     );
   } catch {
     bestStorageAvailable = false;
@@ -96,10 +46,10 @@ function Present({ destination }: { destination: Destination }) {
   const uid = useId().replaceAll(":", "");
   return (
     <svg
-      className={`exp-present exp-present-${destination}`}
+      className={`gift-parcel-art gift-parcel-art-${destination}`}
       viewBox="0 0 350 310"
       role="img"
-      aria-label={`A parcel addressed to the ${destination} route`}
+      aria-label={`A gift with a ${DESTINATION_NAMES[destination].toLowerCase()} symbol`}
     >
       <defs>
         <radialGradient id={`${uid}-halo`}>
@@ -109,7 +59,7 @@ function Present({ destination }: { destination: Destination }) {
       </defs>
       <circle cx="175" cy="156" r="145" fill={`url(#${uid}-halo)`} />
       <ellipse cx="176" cy="260" rx="79" ry="19" fill="#9c7650" opacity=".14" />
-      <g className="exp-present-box">
+      <g className="gift-parcel-box">
         <path d="M88 122 176 161 264 122 176 83Z" fill="currentColor" />
         <path d="M88 122V222L176 261V161Z" fill="currentColor" opacity=".8" />
         <path d="M176 161V261L264 222V122Z" fill="currentColor" opacity=".55" />
@@ -168,423 +118,246 @@ function Present({ destination }: { destination: Destination }) {
 }
 
 export default function Arcade() {
-  const [round, setRound] = useState<Round>(initialRound);
+  const [round, setRound] = useState<GiftRound>(() => createRound());
   const [best, setBest] = useState(readBest);
   const [storageAvailable, setStorageAvailable] = useState(
     () => bestStorageAvailable,
   );
   const gameRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLHeadingElement>(null);
   const instructionsId = useId();
-  const gift = round.sequence[Math.min(round.index, 11)];
-  const destination = destinations.find((d) => d.id === gift)!;
-  const GiftIcon = destination.icon;
+  const displayedIndex =
+    round.status === "delivering" ? round.index - 1 : round.index;
+  const gift =
+    round.sequence[Math.min(displayedIndex, round.sequence.length - 1)];
+  const GiftIcon = destinations.find(
+    (destination) => destination.id === gift,
+  )!.icon;
+  const isActive = round.status === "playing" || round.status === "delivering";
+
   useEffect(() => {
-    if (round.status === "finished" && round.score > best) {
-      setBest(round.score);
-      memoryBest = round.score;
-      try {
-        localStorage.setItem(
-          "sleighsignal:gift-sort:best:v1",
-          String(round.score),
-        );
-        bestStorageAvailable = true;
-        setStorageAvailable(true);
-      } catch {
-        bestStorageAvailable = false;
-        setStorageAvailable(false);
-      }
+    if (round.status !== "delivering") return;
+    const reduced =
+      document.documentElement.dataset.motion === "reduced" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(
+      () => setRound(completeDelivery),
+      reduced ? 200 : 550,
+    );
+    return () => window.clearTimeout(timer);
+  }, [round.status, round.index]);
+
+  useEffect(() => {
+    if (round.status !== "finished") return;
+    resultRef.current?.focus({ preventScroll: true });
+    if (round.score <= best) return;
+    setBest(round.score);
+    memoryBest = round.score;
+    try {
+      localStorage.setItem(
+        "sleighsignal:gift-sort:best:v1",
+        String(round.score),
+      );
+      bestStorageAvailable = true;
+      setStorageAvailable(true);
+    } catch {
+      bestStorageAvailable = false;
+      setStorageAvailable(false);
     }
   }, [round.status, round.score, best]);
+
   const start = () => {
-    // A new order, with exactly four parcels for each route. This playful randomness
-    // is local to the game and never touches the deterministic mission clock.
-    const sequence = [...starter];
-    for (let i = sequence.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [sequence[i], sequence[j]] = [sequence[j], sequence[i]];
-    }
-    setRound({ ...initialRound(), status: "playing", sequence });
-    gameRef.current?.focus();
+    setRound(createRound(true));
+    gameRef.current?.focus({ preventScroll: true });
   };
   const sort = (answer: Destination) =>
-    setRound((previous) => {
-      if (previous.status !== "playing") return previous;
-      const correct = previous.sequence[previous.index] === answer;
-      const streak = correct ? previous.streak + 1 : 0;
-      const index = previous.index + 1;
-      return {
-        ...previous,
-        index,
-        status: index === 12 ? "finished" : "playing",
-        score: previous.score + (correct ? 100 : 0),
-        streak,
-        bestStreak: Math.max(previous.bestStreak, streak),
-        lastCorrect: correct,
-        feedback: correct
-          ? streak >= 3
-            ? `${streak} in a row. You’ve found your rhythm!`
-            : "Lovely! That gift is on its way."
-          : "Oops, a little mix-up! Let’s try the next gift.",
-      };
-    });
+    setRound((previous) => sortGift(previous, answer));
   const pause = () => {
-    setRound((previous) => ({
-      ...previous,
-      status:
-        previous.status === "paused"
-          ? "playing"
-          : previous.status === "playing"
-            ? "paused"
-            : previous.status,
-    }));
+    setRound(toggleRoundPause);
     gameRef.current?.focus({ preventScroll: true });
   };
   const announcement =
     round.status === "playing"
-      ? `${round.feedback} Parcel ${round.index + 1} of 12 is headed for ${destination.name}.`
+      ? `${round.feedback} Gift ${round.index + 1} of 12 has a ${DESTINATION_NAMES[gift].toLowerCase()} symbol.`
       : round.status === "finished"
-        ? `All wrapped up. ${round.score / 100} of 12 parcels delivered correctly. Your score is ${round.score} points.`
+        ? `All 12 gifts packed. ${round.score} points.`
         : round.status === "paused"
-          ? "Your game is paused. Come back when you are ready."
+          ? "Game paused."
           : round.feedback;
+
   return (
-    <section className="exp-page exp-arcade" aria-labelledby="arcade-title">
-      <div className="exp-page-heading">
+    <section className="gift-workshop" aria-labelledby="arcade-title">
+      <header className="gift-page-heading">
         <div>
-          <p className="exp-eyebrow">
-            <span className="exp-chapter">04</span> A little game from the elf
-            workshop
-          </p>
-          <h1 id="arcade-title">
-            A little help. <em>A lot of Christmas.</em>
-          </h1>
-          <p>
-            Match the parcels. Fill the sleigh. There’s a place at the wrapping
-            table just for you.
-          </p>
+          <h1 id="arcade-title">Gift Sort</h1>
+          <p id={instructionsId}>Match the symbols.</p>
         </div>
-        <div className="exp-arcade-ribbon" aria-hidden="true">
-          <PaperIcon name="star" size={34} />
-          <span>
-            NORTH POLE
-            <br />
-            HELPER’S CLUB
+        {round.status === "ready" && (
+          <button className="gift-action" onClick={start}>
+            <Play size={18} fill="currentColor" /> Start game
+          </button>
+        )}
+      </header>
+      <div
+        className={`gift-game gift-game-${round.status}`}
+        ref={gameRef}
+        tabIndex={0}
+        role="group"
+        aria-label="Gift Sort game"
+        aria-describedby={instructionsId}
+        onKeyDown={(event) => {
+          if (
+            event.repeat ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            (event.target instanceof HTMLElement &&
+              event.target.closest(
+                "input, textarea, select, [contenteditable=true]",
+              ))
+          )
+            return;
+          const chosen = destinations.find(
+            (destination) => destination.key === event.key,
+          );
+          if (chosen && round.status === "playing") {
+            event.preventDefault();
+            event.stopPropagation();
+            sort(chosen.id);
+          }
+        }}
+      >
+        <div className="gift-toolbar">
+          <span className="gift-count">
+            <Gift size={20} />
+            <strong>{round.index} / 12</strong> packed
           </span>
-        </div>
-      </div>
-      <div className="exp-arcade-layout">
-        <div
-          className="exp-game"
-          ref={gameRef}
-          tabIndex={-1}
-          aria-label="Gift Sort game"
-          aria-describedby={instructionsId}
-          onKeyDown={(event) => {
-            if (
-              event.repeat ||
-              event.ctrlKey ||
-              event.metaKey ||
-              event.altKey ||
-              event.target instanceof HTMLInputElement ||
-              event.target instanceof HTMLTextAreaElement ||
-              event.target instanceof HTMLSelectElement
-            )
-              return;
-            const chosen = destinations.find((d) => d.key === event.key);
-            if (chosen && round.status === "playing") {
-              event.preventDefault();
-              event.stopPropagation();
-              sort(chosen.id);
-            }
-          }}
-        >
-          <div className="exp-game-header">
-            <div>
-              <PaperIcon name="gift" size={27} />
-              <strong>Gift Sort</strong>
-              <span className="exp-game-edition">THE WRAPPING TABLE</span>
-            </div>
-            <div className="exp-game-header-actions">
-              <span>
-                {round.status === "ready"
-                  ? "Ready when you are"
-                  : round.status === "finished"
-                    ? "All wrapped up!"
-                    : round.status === "paused"
-                      ? "A little cocoa break"
-                      : `Gift ${round.index + 1} of 12`}
-              </span>
-              {(round.status === "playing" || round.status === "paused") && (
-                <button
-                  className="exp-icon-button"
-                  onClick={pause}
-                  aria-label={
-                    round.status === "paused"
-                      ? "Resume Gift Sort"
-                      : "Pause Gift Sort"
-                  }
-                >
-                  {round.status === "paused" ? (
-                    <Play size={16} />
-                  ) : (
-                    <Pause size={16} />
-                  )}
-                </button>
+          <span className="gift-score">
+            Score <strong>{round.score.toLocaleString()}</strong>
+          </span>
+          <span className="gift-best">Best {best.toLocaleString()}</span>
+          {(isActive || round.status === "paused") && (
+            <button
+              className="gift-pause"
+              onClick={pause}
+              aria-label={
+                round.status === "paused"
+                  ? "Resume Gift Sort"
+                  : "Pause Gift Sort"
+              }
+            >
+              {round.status === "paused" ? (
+                <Play size={17} />
+              ) : (
+                <Pause size={17} />
               )}
-            </div>
-          </div>
-          <div
-            className="exp-game-progress"
-            role="progressbar"
-            aria-label="Gifts sorted"
-            aria-valuemin={0}
-            aria-valuemax={12}
-            aria-valuenow={round.index}
-          >
-            {Array.from({ length: 12 }, (_, i) => (
-              <span
-                key={i}
-                className={i < round.index ? "is-sorted" : ""}
-                aria-hidden="true"
-              >
-                <Gift size={15} />
+              {round.status === "paused" ? "Resume" : "Pause"}
+            </button>
+          )}
+        </div>
+        <div
+          className="gift-progress"
+          role="progressbar"
+          aria-label="Gifts packed"
+          aria-valuemin={0}
+          aria-valuemax={12}
+          aria-valuenow={round.index}
+        >
+          {round.sequence.map((_, index) => (
+            <span
+              key={index}
+              className={index < round.index ? "is-packed" : ""}
+              aria-hidden="true"
+            />
+          ))}
+        </div>
+        <div className="gift-stage">
+          {round.status === "finished" ? (
+            <div className="gift-result">
+              <span className="gift-result-icon" aria-hidden="true">
+                <Check size={36} />
               </span>
-            ))}
-          </div>
-          <div className={"exp-game-stage exp-game-stage-" + round.status}>
-            {round.status === "finished" ? (
-              <div className="exp-game-complete">
-                <div className="exp-trophy">
-                  <Trophy size={48} strokeWidth={1.2} />
-                  <Sparkles size={18} />
-                </div>
-                <p className="exp-eyebrow">That’s a wrap!</p>
-                <h2>
-                  {round.score === 1200
-                    ? "You’re a Christmas star!"
-                    : "Thank you, little helper!"}
-                </h2>
-                <p>
-                  {round.score === 1200
-                    ? "Twelve happy deliveries. The elves are cheering for you."
-                    : `${round.score / 100} of 12 parcels found their route. Thank you for lending a hand.`}
-                </p>
-                <div className="exp-result-score">
-                  <strong>{round.score.toLocaleString()}</strong>
-                  <span>points of Christmas cheer</span>
-                </div>
-                <button className="exp-primary-button" onClick={start}>
-                  <RotateCcw size={16} /> Play another round
-                </button>
-                <span className="exp-game-no-rush">
-                  Come back whenever you fancy another go.
-                </span>
+              <h2 ref={resultRef} tabIndex={-1}>
+                All 12 gifts packed!
+              </h2>
+              <p>{round.score.toLocaleString()} points</p>
+              <button className="gift-action" onClick={start}>
+                <RotateCcw size={18} /> Play again
+              </button>
+            </div>
+          ) : (
+            <>
+              <div
+                className="gift-parcel"
+                key={`${round.index}-${round.status === "delivering" ? "sent" : "waiting"}`}
+              >
+                <Present destination={gift} />
               </div>
-            ) : (
-              <>
-                <div className="exp-stage-grid" aria-hidden="true" />
-                <div className="exp-game-present-wrap" key={round.index}>
-                  {round.status === "ready" ? (
-                    <img
-                      className="exp-game-ready-art"
-                      src={`${import.meta.env.BASE_URL}art/paper-world/gift-sort.webp`}
-                      alt="A little collection of lovingly wrapped paper parcels and wooden toys."
-                      width="900"
-                      height="675"
-                    />
-                  ) : (
-                    <Present destination={gift} />
-                  )}
+              <div className="gift-symbol">
+                <GiftIcon size={40} strokeWidth={2} aria-hidden="true" />
+                <strong>{DESTINATION_NAMES[gift]}</strong>
+              </div>
+              {round.status === "paused" && (
+                <div className="gift-pause-overlay">
+                  <Pause size={30} aria-hidden="true" />
+                  <h2>Game paused</h2>
+                  <button className="gift-action" onClick={pause}>
+                    <Play size={18} /> Resume
+                  </button>
                 </div>
-                {round.status === "ready" ? (
-                  <div className="exp-game-intro">
-                    <p className="exp-eyebrow">
-                      TWELVE PARCELS. THREE DESTINATIONS.
-                    </p>
-                    <h2>
-                      Good things come
-                      <br /> <em>beautifully wrapped.</em>
-                    </h2>
-                    <p>
-                      A snowflake, a moon, or a star? Read each parcel’s tag and
-                      choose the matching delivery bag. Every little delivery
-                      counts.
-                    </p>
-                    <button className="exp-primary-button" onClick={start}>
-                      Start sorting <ArrowRight size={17} />
-                    </button>
-                    <span className="exp-game-no-rush">
-                      No timer. Just a little Christmas cheer.
-                    </span>
-                  </div>
-                ) : (
-                  <div className="exp-parcel-label">
-                    <span>This gift belongs in</span>
-                    <strong>
-                      <GiftIcon size={19} />
-                      {destination.name}
-                    </strong>
-                  </div>
-                )}
-                {round.status === "paused" && (
-                  <div className="exp-pause-overlay">
-                    <Moon size={34} strokeWidth={1.3} />
-                    <h2>A moment for cocoa.</h2>
-                    <p>Your parcels will be right here.</p>
-                    <button className="exp-primary-button" onClick={pause}>
-                      <Play size={16} /> Back to the workshop
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-          <div className="exp-game-bins">
-            {destinations.map((d) => {
-              const Icon = d.icon;
+              )}
+            </>
+          )}
+        </div>
+        {round.status !== "finished" && (
+          <div className="gift-bags" aria-label="Delivery bags">
+            {destinations.map((destination) => {
+              const Icon = destination.icon;
               return (
                 <button
-                  key={d.id}
-                  className={`exp-bin exp-bin-${d.id}`}
-                  onClick={() => sort(d.id)}
+                  key={destination.id}
+                  className={`gift-bag gift-bag-${destination.id}`}
+                  onClick={() => sort(destination.id)}
                   disabled={round.status !== "playing"}
-                  aria-label={`Send parcel to ${d.name}, keyboard ${d.key}`}
+                  aria-label={`Pack gift in ${DESTINATION_NAMES[destination.id]} bag, keyboard ${destination.key}`}
                 >
-                  <div className="exp-bin-icon">
-                    <Icon size={24} strokeWidth={1.4} />
-                  </div>
-                  <span>
-                    <strong>{d.name}</strong>
-                    <small>{d.sub}</small>
-                  </span>
-                  <kbd>{d.key}</kbd>
+                  <Icon size={34} strokeWidth={2} aria-hidden="true" />
+                  <strong>{DESTINATION_NAMES[destination.id]}</strong>
+                  <kbd aria-hidden="true">{destination.key}</kbd>
                 </button>
               );
             })}
           </div>
-          <div
-            className={`exp-game-feedback ${round.lastCorrect === true ? "is-correct" : ""}`}
+        )}
+        <div
+          className={`gift-feedback${round.lastCorrect === true ? " is-correct" : round.lastCorrect === false ? " is-retry" : ""}`}
+        >
+          {round.lastCorrect !== null &&
+            round.status !== "paused" &&
+            (round.lastCorrect ? (
+              <Check size={19} aria-hidden="true" />
+            ) : (
+              <Gift size={19} aria-hidden="true" />
+            ))}
+          <span aria-hidden="true">
+            {round.status === "paused" ? "" : round.feedback}
+          </span>
+          <span
+            className="sr-only"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
           >
-            <span aria-hidden="true">
-              {round.lastCorrect === true ? (
-                <Check size={15} />
-              ) : (
-                <Gift size={15} />
-              )}
-            </span>
-            <span aria-hidden="true">{round.feedback}</span>
-            <span
-              className="exp-sr-only"
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              {announcement}
-            </span>
-          </div>
+            {announcement}
+          </span>
         </div>
-        <aside className="exp-arcade-sidebar">
-          <div className="exp-shift-card">
-            <p className="exp-eyebrow">NORTH POLE WORKSHOP</p>
-            <h2 className="exp-scorecard-title">Your shift, on paper.</h2>
-            <div className="exp-score-main">
-              <strong>{round.score.toLocaleString()}</strong>
-              <span>POINTS OF CHRISTMAS CHEER</span>
-            </div>
-            <div className="exp-score-row">
-              <span>
-                <Sparkles size={15} /> Best streak
-              </span>
-              <strong>
-                {round.bestStreak} <small>in a row</small>
-              </strong>
-            </div>
-            <div className="exp-score-row">
-              <span>
-                <Trophy size={15} /> Personal best
-              </span>
-              <strong>{best.toLocaleString()}</strong>
-            </div>
-            <div className="exp-score-row">
-              <span>
-                <Gift size={15} /> Parcels sorted
-              </span>
-              <strong>
-                {round.index} <small>/ 12</small>
-              </strong>
-            </div>
-            <p className="exp-score-footnote">
-              {storageAvailable
-                ? "Your best score stays on this device."
-                : "Your best score will last for this visit."}
-            </p>
-          </div>
-          <div className="exp-game-howto" id={instructionsId}>
-            <div>
-              <Keyboard size={18} />
-              <span>Here’s how to play</span>
-            </div>
-            <ol>
-              <li>
-                <span>1</span>
-                <p>
-                  Peek at the gift.
-                  <small>Every parcel has a picture and a destination.</small>
-                </p>
-              </li>
-              <li>
-                <span>2</span>
-                <p>
-                  Find the matching bag.
-                  <small>
-                    Tap a bag, or press 1, 2, or 3 while the game has focus.
-                  </small>
-                </p>
-              </li>
-              <li>
-                <span>3</span>
-                <p>
-                  Give yourself a little cheer.
-                  <small>
-                    Earn 100 points for each correct delivery. There is no
-                    timer.
-                  </small>
-                </p>
-              </li>
-            </ol>
-          </div>
-          <div className="exp-cocoa-note">
-            <div className="exp-cocoa-icon" aria-hidden="true">
-              <svg viewBox="0 0 70 70">
-                <path
-                  d="M51 29H57Q67 29 64 41T50 50"
-                  fill="none"
-                  stroke="#b94535"
-                  strokeWidth="6"
-                />
-                <path d="M14 26H53V51Q34 66 14 51Z" fill="#b94535" />
-                <ellipse cx="34" cy="26" rx="19" ry="5" fill="#ecd5aa" />
-                <path
-                  d="M26 18C18 8 33 10 26 2M40 18C32 8 47 10 40 2"
-                  stroke="#b09a76"
-                  strokeWidth="2.5"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="m35 35 2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1Z"
-                  fill="#f3d490"
-                />
-              </svg>
-            </div>
-            <p>
-              Every elf needs a break.
-              <br />
-              <span>Pause whenever you like.</span>
-            </p>
-          </div>
-        </aside>
       </div>
+      {!storageAvailable && (
+        <p className="gift-storage-note" role="status">
+          Your best score is available for this visit. This browser couldn’t
+          save it.
+        </p>
+      )}
     </section>
   );
 }

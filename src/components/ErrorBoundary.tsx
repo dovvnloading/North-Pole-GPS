@@ -12,12 +12,8 @@ export class ErrorBoundary extends Component<
     if (this.state.failed)
       return (
         <main className="error-page">
-          <div className="eyebrow">NORTH POLE CONNECTION</div>
-          <h1>Let’s find the magic again.</h1>
-          <p>
-            Something interrupted this view. Your saved discoveries are still on
-            this device.
-          </p>
+          <h1>This view couldn’t load.</h1>
+          <p>Your saved stamps are still on this device.</p>
           <button
             className="button primary"
             onClick={() => window.location.reload()}

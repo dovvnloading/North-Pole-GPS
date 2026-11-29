@@ -267,9 +267,6 @@ export default function LiteMap(props: GlobeProps) {
           </g>
         )}
       </svg>
-      <span className="map-projection-label">
-        A little atlas. A whole world of Christmas.
-      </span>
     </div>
   );
 }

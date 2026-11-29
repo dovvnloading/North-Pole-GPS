@@ -1,27 +1,24 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   Check,
-  Compass,
-  MapPin,
+  Globe2,
   RotateCcw,
   Search,
-  Sparkles,
   Stamp,
   X,
 } from "lucide-react";
 import { geoOrthographic, geoPath } from "d3-geo";
 import { LAND, GRATICULE } from "../renderers/geography";
 import type { City } from "../core/mission";
-import { formatCityTime, normalizeSearch, SEASON } from "../core/mission";
-import PaperIcon from "../components/PaperIcon";
-import "./experiences.css";
+import { normalizeSearch, SEASON } from "../core/mission";
+import "./passport-clean.css";
 
 type PassportProps = {
   cities: City[];
   visitedCityIds: string[];
   onSelectCity: (city: City) => void;
+  onPracticeVisit: (city: City) => void;
   epoch: number;
   mode?: string;
 };
@@ -69,9 +66,6 @@ function readStamps(key: string): { ids: string[]; available: boolean } {
   }
 }
 
-function coordinate(city: City) {
-  return `${Math.abs(city.lat).toFixed(1)}° ${city.lat < 0 ? "S" : "N"} · ${Math.abs(city.lon).toFixed(1)}° ${city.lon < 0 ? "W" : "E"}`;
-}
 function colorFamily(city: City) {
   if (/asia/i.test(city.region)) return "rose";
   if (/oceania|pacific/i.test(city.region)) return "ocean";
@@ -81,102 +75,54 @@ function colorFamily(city: City) {
   return "arctic";
 }
 
-function CityIllustration({
-  city,
-  large = false,
-}: {
-  city: City;
-  large?: boolean;
-}) {
+function CityIllustration({ city }: { city: City }) {
   const uid = useId().replaceAll(":", "");
   const paths = useMemo(() => {
     const projection = geoOrthographic()
       .rotate([-city.lon, -city.lat, 0])
-      .scale(90)
-      .translate([259, 110]);
+      .scale(80)
+      .translate([170, 100]);
     const path = geoPath(projection);
     return { land: path(LAND) ?? "", grid: path(GRATICULE) ?? "" };
   }, [city.lat, city.lon]);
   return (
     <div
-      className={`exp-city-art exp-city-art-${colorFamily(city)}${large ? " is-large" : ""}`}
+      className={`stamp-art stamp-art-${colorFamily(city)}`}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
+      <svg viewBox="0 0 340 200">
         <defs>
           <clipPath id={`${uid}-globe`}>
-            <circle cx="259" cy="110" r="90" />
+            <circle cx="170" cy="100" r="80" />
           </clipPath>
         </defs>
-        <path
-          d="M18 18H382V202H18Z"
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity=".19"
-        />
-        <path
-          d="M28 27H372M28 193H372"
-          stroke="currentColor"
-          strokeOpacity=".18"
-          strokeDasharray="3 6"
-        />
         <ellipse
-          cx="263"
-          cy="207"
-          rx="75"
+          cx="170"
+          cy="184"
+          rx="55"
           ry="5"
-          fill="#263f35"
-          opacity=".07"
+          fill="#163e3a"
+          opacity=".08"
         />
-        <circle
-          cx="259"
-          cy="110"
-          r="94"
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity=".32"
-        />
-        <circle cx="259" cy="110" r="90" fill="var(--card-sky)" />
+        <circle cx="170" cy="100" r="80" fill="var(--stamp-sea)" />
         <g clipPath={`url(#${uid}-globe)`}>
           <path
             d={paths.grid}
             fill="none"
-            stroke="currentColor"
+            stroke="var(--stamp-land)"
             strokeWidth=".65"
-            strokeOpacity=".24"
+            strokeOpacity=".3"
           />
           <path
             d={paths.land}
-            fill="var(--card-land)"
-            stroke="var(--card-outline)"
+            fill="var(--stamp-land)"
+            stroke="var(--stamp-land)"
             strokeWidth=".5"
           />
         </g>
-        <circle cx="259" cy="110" r="7.5" fill="#fffaf0" />
-        <circle cx="259" cy="110" r="4.5" fill="#a64938" />
-        <path
-          d="M258 110H140L129 122H41"
-          stroke="currentColor"
-          strokeWidth="1"
-          fill="none"
-          strokeDasharray="3 4"
-        />
-        <g transform="translate(78 67)">
-          <circle r="24" fill="none" stroke="currentColor" strokeWidth="1" />
-          <circle r="19" fill="none" stroke="currentColor" strokeWidth=".5" />
-          <path d="M0-15 4-4 15 0 4 4 0 15-4 4-15 0-4-4Z" fill="currentColor" />
-          <circle r="3" fill="var(--card-paper)" />
-        </g>
+        <circle cx="170" cy="100" r="7" fill="#fffaf1" />
+        <circle cx="170" cy="100" r="4" fill="#c7453d" />
       </svg>
-      <div className="exp-atlas-label">
-        <span>CHRISTMAS POST</span>
-        <strong>
-          {Math.abs(city.lat).toFixed(1)}° {city.lat < 0 ? "S" : "N"}
-        </strong>
-        <small>
-          {Math.abs(city.lon).toFixed(1)}° {city.lon < 0 ? "W" : "E"}
-        </small>
-      </div>
     </div>
   );
 }
@@ -185,7 +131,7 @@ export default function Passport({
   cities,
   visitedCityIds,
   onSelectCity,
-  epoch,
+  onPracticeVisit,
   mode = "current",
 }: PassportProps) {
   const stampMode =
@@ -289,85 +235,33 @@ export default function Passport({
     dialogRef.current?.close();
     setSelected(null);
   };
-  const localTime = selected
-    ? formatCityTime(epoch, selected, {
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-      })
-    : "";
   return (
-    <section className="exp-page exp-passport" aria-labelledby="passport-title">
-      <div className="exp-page-heading">
-        <div>
-          <p className="exp-eyebrow">
-            <span className="exp-chapter">03</span> The Christmas postcard
-            collection
-          </p>
-          <h1 id="passport-title">
-            A world of Christmas. <em>Yours to keep.</em>
-          </h1>
-          <p>
-            An imagined moment from every stop, and a little stamp to remember
-            it by.
-          </p>
-        </div>
-      </div>
-      <div className="exp-passport-summary">
-        <div className="exp-passport-still-life" aria-hidden="true">
-          <img
-            src={`${import.meta.env.BASE_URL}art/paper-world/passport.webp`}
-            alt=""
-            width="900"
-            height="675"
-          />
-          <span className="exp-passport-edition">
-            THE {SEASON} CHRISTMAS COLLECTION
-          </span>
-        </div>
-        <div className="exp-passport-summary-copy">
-          <p className="exp-eyebrow">
-            <PaperIcon name="passport" size={24} /> Your very own travel journal
-          </p>
-          <h2>
-            Every stop has <em>a story.</em>
-          </h2>
-          <p>
-            Discover a place, read its story, and collect its stamp after
-            Santa’s visit. Your Christmas memories stay right here, ready to
-            open again.
-          </p>
-          <div className="exp-passport-numbers">
-            <span>
-              <Stamp size={21} />
-              <strong>{collected.length}</strong>{" "}
-              {collected.length === 1 ? "stamp collected" : "stamps collected"}
-            </span>
-            <span>
-              <Compass size={21} />
-              <strong>{cities.length}</strong> places to explore
-            </span>
-          </div>
-          <p className="exp-collection-label">
-            {stampMode === "current"
-              ? "Your Christmas Eve collection"
-              : stampMode === "rehearsal"
-                ? "Your practice-trip collection"
-                : "Your replay collection"}
-          </p>
-        </div>
-      </div>
-      <div className="exp-collection-heading">
-        <div>
-          <p className="exp-eyebrow">THE POSTCARD BOX</p>
-          <h2>Where shall we go?</h2>
-        </div>
-        <span>{cities.length} destinations · one wonderful journey</span>
-      </div>
-      <div className="exp-passport-toolbar">
-        <div className="exp-search">
-          <Search size={17} />
-          <label className="exp-sr-only" htmlFor={searchId}>
+    <section className="stamp-page" aria-labelledby="passport-title">
+      <header className="stamp-heading">
+        <h1 id="passport-title">Stamps</h1>
+        <span className="stamp-mode">
+          {stampMode === "current"
+            ? "Christmas Eve"
+            : stampMode === "rehearsal"
+              ? "Practice"
+              : "Replay"}
+        </span>
+        <button
+          ref={resetButtonRef}
+          className="stamp-reset"
+          onClick={() => setResetConfirm(!resetConfirm)}
+          aria-label="Reset this stamp collection"
+          title="Reset collection"
+          aria-expanded={resetConfirm}
+        >
+          <RotateCcw size={18} />
+        </button>
+      </header>
+
+      <div className="stamp-toolbar">
+        <div className="stamp-search">
+          <Search size={19} />
+          <label className="sr-only" htmlFor={searchId}>
             Search destinations
           </label>
           <input
@@ -378,7 +272,7 @@ export default function Passport({
               setQuery(e.target.value);
               setLimit(6);
             }}
-            placeholder="Find a city or country…"
+            placeholder="City or country"
             type="search"
           />
           {query && (
@@ -389,184 +283,122 @@ export default function Passport({
                 searchInputRef.current?.focus();
               }}
             >
-              <X size={14} />
+              <X size={17} />
             </button>
           )}
         </div>
-        <div className="exp-passport-toolbar-actions">
-          <button
-            className={`exp-filter-button${onlyCollected ? " is-active" : ""}`}
-            onClick={() => {
-              setOnlyCollected(!onlyCollected);
-              setLimit(6);
-            }}
-            aria-pressed={onlyCollected}
-          >
-            <Stamp size={15} /> My stamps <span>{collected.length}</span>
-          </button>
-          <button
-            ref={resetButtonRef}
-            className="exp-secondary-button exp-reset-button"
-            onClick={() => setResetConfirm(!resetConfirm)}
-            aria-label="Reset this passport collection"
-            aria-expanded={resetConfirm}
-          >
-            <RotateCcw size={17} />
-            <span>Reset</span>
-          </button>
-        </div>
+        <select
+          className="stamp-region"
+          value={region}
+          aria-label="Filter destinations by region"
+          onChange={(event) => {
+            setRegion(event.target.value);
+            setLimit(6);
+          }}
+        >
+          {regions.map((item) => (
+            <option key={item}>{item}</option>
+          ))}
+        </select>
+        <button
+          className={`stamp-filter${onlyCollected ? " is-active" : ""}`}
+          onClick={() => {
+            setOnlyCollected(!onlyCollected);
+            setLimit(6);
+          }}
+          aria-pressed={onlyCollected}
+        >
+          <Stamp size={18} /> Collected <span>{collected.length}</span>
+        </button>
       </div>
+
       {resetConfirm && (
-        <div className="exp-inline-confirm">
-          <p>
-            Clear the {stampMode === "rehearsal" ? "practice-trip" : stampMode}{" "}
-            stamps saved on this device?
-          </p>
+        <div className="stamp-confirm">
+          <p>Clear this collection?</p>
           <button
+            className="stamp-primary"
             onClick={() => {
               save([]);
               setResetConfirm(false);
               resetButtonRef.current?.focus({ preventScroll: true });
             }}
           >
-            Clear stamps
+            Clear
           </button>
           <button
+            className="stamp-secondary"
             onClick={() => {
               setResetConfirm(false);
               resetButtonRef.current?.focus({ preventScroll: true });
             }}
           >
-            Keep them
+            Cancel
           </button>
         </div>
       )}
-      <div
-        className="exp-region-filters"
-        role="group"
-        aria-label="Filter destinations by region"
-      >
-        {regions.map((r) => (
-          <button
-            key={r}
-            className={region === r ? "is-active" : ""}
-            onClick={() => {
-              setRegion(r);
-              setLimit(6);
-            }}
-            aria-pressed={region === r}
-          >
-            {r}
-          </button>
-        ))}
-      </div>
-      <p className="exp-destination-count" role="status">
-        {filtered.length}{" "}
-        {filtered.length === 1 ? "destination" : "destinations"}
-        {onlyCollected ? " in your collection" : " to explore"}
+      <p className="sr-only" role="status">
+        {filtered.length} {onlyCollected ? "collected stamps" : "destinations"}
       </p>
-      <div className="exp-city-grid">
+      <div className="stamp-grid">
         {filtered.slice(0, limit).map((city) => (
           <button
             key={city.id}
-            className={`exp-city-card ${collectedSet.has(city.id) ? "is-collected" : ""}`}
+            className={`stamp-card${collectedSet.has(city.id) ? " is-collected" : ""}`}
             onClick={(event) => {
               openerRef.current = event.currentTarget;
               setSelected(city);
             }}
             aria-haspopup="dialog"
-            aria-label={`Discover ${city.name}, ${city.country}${collectedSet.has(city.id) ? ", stamp collected" : ""}`}
+            aria-label={`Open ${city.name}, ${city.country}${collectedSet.has(city.id) ? ", collected" : ""}`}
           >
-            <div className="exp-city-art-wrap">
-              <CityIllustration city={city} />
-
-              {collectedSet.has(city.id) && (
-                <span className="exp-collected-stamp">
-                  <Check size={19} /> Collected
-                </span>
-              )}
-              <span className="exp-city-arrow">
-                <ArrowUpRight size={19} />
+            <CityIllustration city={city} />
+            {collectedSet.has(city.id) && (
+              <span className="stamp-collected" aria-hidden="true">
+                <Check size={19} />
               </span>
-            </div>
-            <div className="exp-city-card-copy">
-              <p>
-                {city.region} <span aria-hidden="true">/</span> CHRISTMAS POST
-              </p>
-              <h3>{city.name}</h3>
-              <div>
-                <span>{city.country}</span>
-                <span
-                  className={`exp-city-availability ${visited.has(city.id) ? "is-available" : ""}`}
-                >
-                  <span />
-                  {collectedSet.has(city.id)
-                    ? "In your passport"
-                    : visited.has(city.id)
-                      ? "Stamp available"
-                      : "Read its story"}
-                </span>
-              </div>
-            </div>
+            )}
+            <span className="stamp-card-copy">
+              <strong>{city.name}</strong>
+              <span>{city.country}</span>
+            </span>
           </button>
         ))}
       </div>
       {filtered.length === 0 && (
-        <div className="exp-empty-state">
-          <Compass size={32} />
-          <h3>
-            {onlyCollected
-              ? "Your next stamp is waiting."
-              : "No postcards found just yet."}
-          </h3>
-          <p>
-            {onlyCollected
-              ? "Try a practice trip, then come back to collect a stamp after Santa’s visit."
-              : "Try another city, country, or region."}
-          </p>
+        <div className="stamp-empty">
+          <Stamp size={32} />
+          <h2>{onlyCollected ? "No stamps yet" : "No places found"}</h2>
           <button
-            className="exp-secondary-button"
+            className="stamp-secondary"
             onClick={() => {
               setOnlyCollected(false);
               setQuery("");
               setRegion("All places");
+              setLimit(6);
             }}
           >
-            Explore all places <ArrowRight size={15} />
+            Explore places <ArrowRight size={17} />
           </button>
         </div>
       )}
       {filtered.length > limit && (
-        <div className="exp-load-more">
+        <div className="stamp-more">
           <button
-            className="exp-secondary-button"
+            className="stamp-secondary"
             onClick={() => setLimit(limit + 6)}
           >
-            Discover more places <ArrowRight size={15} />
+            More places <ArrowRight size={17} />
           </button>
-          <span>
-            Showing {Math.min(limit, filtered.length)} of {filtered.length}
-          </span>
         </div>
       )}
-      <div className="exp-passport-privacy">
-        <span>
-          <Sparkles size={14} />
-          {stored.available
-            ? "Your little collection stays on this device. No account needed."
-            : "Browser storage is unavailable. You can collect stamps during this visit."}
-        </span>
-        <span>
-          {stampMode === "current"
-            ? "Christmas Eve stamps"
-            : stampMode === "rehearsal"
-              ? "Practice-trip stamps are kept separately"
-              : "Past Christmas stamps are kept separately"}
-        </span>
-      </div>
+      {!stored.available && (
+        <p className="stamp-storage-note" role="status">
+          Stamps will last for this visit only.
+        </p>
+      )}
       <dialog
         ref={dialogRef}
-        className="exp-city-dialog"
+        className="stamp-dialog"
         onCancel={(event) => {
           event.preventDefault();
           close();
@@ -588,78 +420,68 @@ export default function Passport({
         aria-labelledby={dialogTitleId}
       >
         {selected && (
-          <div className="exp-city-dialog-content">
+          <>
             <button
-              className="exp-dialog-close exp-icon-button"
+              className="stamp-dialog-close"
               onClick={close}
-              aria-label="Close city story"
+              aria-label="Close city"
               autoFocus
             >
-              <X size={19} />
+              <X size={21} />
             </button>
-            <CityIllustration city={selected} large />
-            <div className="exp-city-story-copy">
-              <p className="exp-eyebrow">
-                <MapPin size={12} />
-                {selected.country} · {selected.region}
-              </p>
-              <h2 id={dialogTitleId}>
-                A little hello from
-                <br />
-                <em>{selected.name}.</em>
-              </h2>
-              <div className="exp-city-story-meta">
-                <span>{coordinate(selected)}</span>
-                <span>
-                  {localTime} local ·{" "}
-                  {stampMode === "current"
-                    ? "Christmas Eve time"
-                    : stampMode === "rehearsal"
-                      ? "practice-trip time"
-                      : "replay time"}
-                </span>
-              </div>
-              <p className="exp-story-body">{selected.story}</p>
-              <p className="exp-fiction-note">
-                An imagined moment from Santa’s journey.
-              </p>
-              <div className="exp-city-dialog-actions">
+            <CityIllustration city={selected} />
+            <div className="stamp-city-content">
+              <h2 id={dialogTitleId}>{selected.name}</h2>
+              <p className="stamp-country">{selected.country}</p>
+              <div className="stamp-city-actions">
                 <button
-                  className="exp-primary-button"
-                  onClick={() => collect(selected)}
-                  disabled={
-                    !visited.has(selected.id) || collectedSet.has(selected.id)
+                  className={
+                    collectedSet.has(selected.id)
+                      ? "stamp-collected-label"
+                      : "stamp-primary"
                   }
+                  aria-disabled={collectedSet.has(selected.id)}
+                  onClick={() => {
+                    if (collectedSet.has(selected.id)) return;
+                    if (visited.has(selected.id)) collect(selected);
+                    else onPracticeVisit(selected);
+                  }}
                 >
                   {collectedSet.has(selected.id) ? (
-                    <Check size={16} />
+                    <Check size={18} />
+                  ) : visited.has(selected.id) ? (
+                    <Stamp size={18} />
                   ) : (
-                    <Stamp size={16} />
-                  )}{" "}
+                    <Globe2 size={18} />
+                  )}
                   {collectedSet.has(selected.id)
-                    ? "Stamp collected"
+                    ? "Collected"
                     : visited.has(selected.id)
-                      ? "Collect this stamp"
-                      : "Waiting for Santa’s visit"}
+                      ? "Collect stamp"
+                      : "Practice visit"}
                 </button>
+                <span className="sr-only" role="status">
+                  {collectedSet.has(selected.id)
+                    ? `${selected.name} stamp collected.`
+                    : ""}
+                </span>
                 <button
-                  className="exp-secondary-button"
+                  className="stamp-secondary"
                   onClick={() => {
                     skipFocusRestoreRef.current = true;
                     close();
                     onSelectCity(selected);
                   }}
                 >
-                  Find on the globe <ArrowUpRight size={16} />
+                  Show on map
                 </button>
               </div>
-              {collectedSet.has(selected.id) && (
-                <p className="exp-collected-message" role="status">
-                  A lovely new memory, tucked into your passport.
-                </p>
-              )}
+              <details className="stamp-story" key={selected.id}>
+                <summary>Santa’s story</summary>
+                <p>{selected.story}</p>
+              </details>
             </div>
-          </div>
+          </>
         )}
       </dialog>
     </section>

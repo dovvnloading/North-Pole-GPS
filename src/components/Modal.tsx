@@ -55,7 +55,6 @@ export default function Modal({
     >
       <div className="dialog-header">
         <div>
-          <span className="eyebrow">SLEIGHSIGNAL</span>
           <h2>{title}</h2>
         </div>
         <button

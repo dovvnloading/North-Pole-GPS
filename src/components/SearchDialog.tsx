@@ -27,17 +27,13 @@ export default function SearchDialog({
     return searchCities(text, 40);
   }, [query]);
   return (
-    <Modal title="Find your place in the story" onClose={onClose}>
-      <p className="dialog-intro">
-        Choose your city or a nearby stop. Let’s see when the sleigh is coming
-        by.
-      </p>
+    <Modal title="Find a city" onClose={onClose}>
       <div className="search-input-wrap">
         <Search size={20} />
         <input
           data-dialog-initial-focus
           aria-label="Search cities or countries"
-          placeholder="Try a city or country…"
+          placeholder="City or country"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -54,7 +50,7 @@ export default function SearchDialog({
       <div className="search-label eyebrow" role="status" aria-atomic="true">
         {query
           ? `${matches.length}${matches.length === 40 ? "+" : ""} matching ${matches.length === 1 ? "place" : "places"}`
-          : "Where shall we go?"}
+          : "Popular cities"}
       </div>
       <div className="search-results">
         {matches.map((city) => (
@@ -77,19 +73,13 @@ export default function SearchDialog({
         {matches.length === 0 && (
           <div className="empty-state">
             <MapPin size={30} />
-            <h3>We haven’t found that place yet.</h3>
-            <p>
-              Try a nearby city or search by country. There are {CITIES.length}{" "}
-              places on Santa’s list.
-            </p>
+            <h3>No matches</h3>
+            <p>Try a nearby city or country.</p>
             <button className="button secondary" onClick={() => setQuery("")}>
               Explore popular cities
             </button>
           </div>
         )}
-      </div>
-      <div className="dialog-footnote">
-        Arrival times are part of our make-believe Christmas journey.
       </div>
     </Modal>
   );

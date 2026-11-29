@@ -2,16 +2,13 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Check,
-  Compass,
+  Gift,
   Globe2,
-  Headphones,
-  Heart,
   Link,
-  Map,
   Settings2,
   Share2,
-  ShieldCheck,
-  Sparkles,
+  Stamp,
+  Trees,
   Volume2,
   VolumeX,
   WifiOff,
@@ -27,63 +24,37 @@ import {
 } from "./core/navigation";
 import { useMissionClock, useStoredSetting } from "./components/useMission";
 import { useAmbient } from "./components/useAmbient";
-import { CITIES, SEASON, WAYPOINTS, type City } from "./core/mission";
+import {
+  CITIES,
+  RETURN_TIME,
+  SEASON,
+  WAYPOINTS,
+  type City,
+} from "./core/mission";
 
 const Village = lazy(() => import("./features/Village"));
 const Passport = lazy(() => import("./features/Passport"));
 const Arcade = lazy(() => import("./features/Arcade"));
-type View = AppView;
 const navigation = [
-  {
-    id: "track" as const,
-    label: "Track Santa",
-    mobile: "Track",
-    icon: "sleigh" as const,
-  },
-  {
-    id: "village" as const,
-    label: "The village",
-    mobile: "Village",
-    icon: "village" as const,
-  },
-  {
-    id: "passport" as const,
-    label: "Passport",
-    mobile: "Passport",
-    icon: "passport" as const,
-  },
-  {
-    id: "arcade" as const,
-    label: "The workshop",
-    mobile: "Play",
-    icon: "gift" as const,
-  },
+  { id: "track" as const, label: "Santa", icon: Globe2 },
+  { id: "village" as const, label: "Village", icon: Trees },
+  { id: "arcade" as const, label: "Gift Sort", icon: Gift },
+  { id: "passport" as const, label: "Stamps", icon: Stamp },
 ];
 const SOURCE = "https://github.com/dovvnloading/North-Pole-GPS";
 const boolean = (value: unknown): value is boolean =>
   typeof value === "boolean";
 const graphicsValue = (value: unknown): value is "3d" | "2d" =>
   value === "3d" || value === "2d";
-const unitsValue = (value: unknown): value is "km" | "mi" =>
-  value === "km" || value === "mi";
 const systemMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 const readLocation = () => parseLocationHash(window.location.hash);
-
-function BrandMark() {
-  return (
-    <span className="brand-mark" aria-hidden="true">
-      <PaperIcon name="compass" size={38} />
-    </span>
-  );
-}
 
 export default function App() {
   const clock = useMissionClock();
   const clockRef = useRef(clock);
   clockRef.current = clock;
-  const [view, setView] = useState<View>(() => readLocation().view);
+  const [view, setView] = useState<AppView>(() => readLocation().view);
   const [selectedCity, setSelectedCity] = useState<City | null>(
     () => readLocation().city,
   );
@@ -103,11 +74,6 @@ export default function App() {
     "reducedMotion",
     systemMotion(),
     boolean,
-  );
-  const [units, setUnits] = useStoredSetting<"km" | "mi">(
-    "units",
-    "km",
-    unitsValue,
   );
   const sound = useAmbient();
   const visitedCityIds = useMemo(
@@ -184,11 +150,11 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const navigate = (next: View) => {
+  const navigate = (next: AppView) => {
     setTv(false);
     setView(next);
     if (window.location.hash !== `#/${next}`) window.location.hash = `/${next}`;
-    window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
   const selectCity = (city: City) => {
     setSelectedCity(city);
@@ -196,37 +162,36 @@ export default function App() {
     navigate("track");
   };
   const rehearse = () => {
+    setSelectedCity(null);
     clock.startRehearsal();
     navigate("track");
   };
+  const practiceVisit = (city: City) => {
+    const stop = WAYPOINTS.find((item) => item.id === city.id);
+    if (!stop) return;
+    clock.startRehearsal(Math.min(stop.departure + 1, RETURN_TIME));
+    // Stay in the passport and keep its dialog open so the stamp is one click away.
+  };
   const returnToToday = () => {
     clock.returnToCurrent();
-    // A shared rehearsal must not silently resume after a reload.
     window.history.replaceState(
       null,
       "",
       `${window.location.pathname}${window.location.search}${clearRehearsalFromHash(window.location.hash)}`,
     );
   };
-  const resetPreferences = () => {
-    setGraphics("3d");
-    setReducedMotion(systemMotion());
-    setUnits("km");
-    if (sound.enabled) void sound.toggle();
-    setToast("Display preferences reset. Your passport stamps are safe.");
-  };
   const share = async () => {
     const url = new URL(window.location.pathname, window.location.origin);
     const params = new URLSearchParams();
-    if (selectedCity) params.set("city", selectedCity.id);
+    if (view === "track" && selectedCity) params.set("city", selectedCity.id);
     if (clock.mode === "rehearsal") {
       params.set("mode", "rehearsal");
       params.set("t", String(Math.round(clock.epoch)));
     }
-    url.hash = `/track${params.size ? `?${params}` : ""}`;
+    url.hash = `/${view}${params.size ? `?${params}` : ""}`;
     try {
       await navigator.clipboard.writeText(url.href);
-      setToast("Link copied! Pass the adventure along.");
+      setToast("Link copied");
     } catch {
       setShareLink(url.href);
     }
@@ -242,88 +207,62 @@ export default function App() {
           document.getElementById("main-content")?.focus();
         }}
       >
-        Skip to the experience
+        Skip to content
       </a>
       {!tv && (
-        <div className="site-masthead">
-          <div className="edition-line" aria-hidden="true">
-            <span>Special delivery from the North Pole</span>
-            <span className="edition-center">
-              A little magic. A whole wide world.
-            </span>
-            <span>Christmas {SEASON}</span>
-          </div>
-          <header className="site-header">
-            <a className="brand" href="#/track" aria-label="SleighSignal home">
-              <BrandMark />
-              <span>
-                <strong>
-                  SleighSignal<span className="brand-dot">.</span>
-                </strong>
-                <small>The Christmas adventure</small>
-              </span>
-            </a>
-            <nav className="main-nav" aria-label="Main navigation">
-              {navigation.map((item) => (
+        <header className="site-header">
+          <a className="brand" href="#/track" aria-label="SleighSignal home">
+            <PaperIcon name="sleigh" size={34} />
+            <strong>SleighSignal</strong>
+          </a>
+          <nav className="main-nav" aria-label="Main navigation">
+            {navigation.map((item) => {
+              const Icon = item.icon;
+              return (
                 <a
                   key={item.id}
                   href={`#/${item.id}`}
                   className={view === item.id ? "active" : ""}
                   aria-current={view === item.id ? "page" : undefined}
                 >
-                  <PaperIcon name={item.icon} size={23} />
-                  {item.label}
+                  <Icon size={19} />
+                  <span>{item.label}</span>
                 </a>
-              ))}
-            </nav>
-            <div className="header-actions">
-              <button
-                className="sound-button"
-                onClick={() => void sound.toggle()}
-                aria-label={sound.enabled ? "Turn sound off" : "Turn sound on"}
-                aria-pressed={sound.enabled}
-              >
-                {sound.enabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
-                <span>{sound.enabled ? "Sound on" : "Sound off"}</span>
-              </button>
-              <button
-                className="icon-button settings-button"
-                onClick={() => setSettingsOpen(true)}
-                aria-label="Open settings"
-                title="Settings"
-                aria-haspopup="dialog"
-              >
-                <Settings2 size={21} />
-              </button>
-            </div>
-          </header>
-        </div>
-      )}
-      {clock.mode === "rehearsal" && !tv && (
-        <div className="rehearsal-banner" role="status">
-          <span>
-            <PaperIcon name="sleigh" size={23} />
-            <strong>You’re on a practice trip</strong>
-            <span> — a little preview of Christmas Eve.</span>
-          </span>
-          <button onClick={returnToToday}>
-            Back to today <ArrowUpRight size={15} />
-          </button>
-        </div>
+              );
+            })}
+          </nav>
+          <div className="header-actions">
+            <button
+              className="icon-button"
+              onClick={() => void sound.toggle()}
+              aria-label={sound.enabled ? "Turn sound off" : "Turn sound on"}
+              title={sound.enabled ? "Sound on" : "Sound off"}
+              aria-pressed={sound.enabled}
+            >
+              {sound.enabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+            </button>
+            <button
+              className="icon-button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Open settings"
+              title="Settings"
+              aria-haspopup="dialog"
+            >
+              <Settings2 size={20} />
+            </button>
+          </div>
+        </header>
       )}
       {offline && (
         <div className="offline-banner" role="status">
-          <WifiOff size={15} />
-          You’re offline. This loaded journey still works using your device
-          clock.
+          <WifiOff size={16} /> Offline. Your loaded activities still work.
         </div>
       )}
       <main className="main-content" id="main-content" tabIndex={-1}>
         <Suspense
           fallback={
             <div className="view-loading" role="status">
-              <Sparkles size={26} />
-              <span>A little wonder is on its way…</span>
+              Loading…
             </div>
           }
         >
@@ -336,12 +275,8 @@ export default function App() {
               reducedMotion={reducedMotion}
               graphics={graphics}
               onGraphicsChange={setGraphics}
-              onVillage={() => navigate("village")}
-              onPassport={() => navigate("passport")}
-              onArcade={() => navigate("arcade")}
               onTv={() => setTv((value) => !value)}
               tv={tv}
-              units={units}
             />
           )}
           {view === "village" && (
@@ -355,6 +290,7 @@ export default function App() {
               cities={CITIES}
               visitedCityIds={visitedCityIds}
               onSelectCity={selectCity}
+              onPracticeVisit={practiceVisit}
               epoch={clock.epoch}
               mode={clock.mode}
             />
@@ -362,41 +298,6 @@ export default function App() {
           {view === "arcade" && <Arcade />}
         </Suspense>
       </main>
-      {!tv && (
-        <>
-          <footer className="site-footer">
-            <div className="footer-message">
-              <PaperIcon name="letter" size={36} />
-              <span>From the North Pole, with love.</span>
-              <small>A make-believe Christmas adventure for everyone.</small>
-            </div>
-            <div className="footer-links">
-              <button aria-label="Share the magic" onClick={() => void share()}>
-                <Share2 size={17} /> Share this adventure
-              </button>
-              <button onClick={() => setAboutOpen(true)}>
-                About SleighSignal
-              </button>
-              <a href={SOURCE} target="_blank" rel="noreferrer">
-                Made in the open <ArrowUpRight size={15} />
-              </a>
-            </div>
-          </footer>
-          <nav className="mobile-nav" aria-label="Mobile navigation">
-            {navigation.map((item) => (
-              <a
-                key={item.id}
-                href={`#/${item.id}`}
-                className={view === item.id ? "active" : ""}
-                aria-current={view === item.id ? "page" : undefined}
-              >
-                <PaperIcon name={item.icon} size={25} />
-                <span>{item.mobile}</span>
-              </a>
-            ))}
-          </nav>
-        </>
-      )}
       {searchOpen && (
         <SearchDialog
           onClose={() => setSearchOpen(false)}
@@ -405,187 +306,99 @@ export default function App() {
         />
       )}
       {settingsOpen && (
-        <Modal
-          title="Make yourself at home"
-          onClose={() => setSettingsOpen(false)}
-        >
-          <p className="dialog-intro">
-            A few small adjustments for your kind of Christmas.
-          </p>
+        <Modal title="Settings" onClose={() => setSettingsOpen(false)}>
           <div className="setting-row">
-            <div>
-              <strong>
-                <Globe2 size={18} />
-                Your view of the world
-              </strong>
-              <p>A little toy world, or an unfolding paper atlas.</p>
-            </div>
+            <strong>Map style</strong>
             <div className="segmented" role="group" aria-label="Map style">
               <button
                 aria-pressed={graphics === "3d"}
-                className={graphics === "3d" ? "active" : ""}
                 onClick={() => setGraphics("3d")}
               >
-                Toy globe
+                Globe
               </button>
               <button
                 aria-pressed={graphics === "2d"}
-                className={graphics === "2d" ? "active" : ""}
                 onClick={() => setGraphics("2d")}
               >
-                Paper map
+                Map
               </button>
             </div>
           </div>
           <div className="setting-row">
-            <div>
-              <strong>
-                <Sparkles size={18} />
-                Gentler motion
-              </strong>
-              <p>Reduce decorative animation and camera movement.</p>
-            </div>
+            <strong>Reduce motion</strong>
             <button
               className={`switch${reducedMotion ? " active" : ""}`}
               role="switch"
               aria-checked={reducedMotion}
-              aria-label="Gentler motion"
+              aria-label="Reduce motion"
               onClick={() => setReducedMotion((value) => !value)}
             >
               <span />
             </button>
           </div>
           <div className="setting-row">
-            <div>
-              <strong>
-                <Map size={18} />
-                Distance units
-              </strong>
-              <p>Every mile, or every kilometer.</p>
-            </div>
-            <div className="segmented" role="group" aria-label="Distance units">
-              <button
-                aria-pressed={units === "km"}
-                className={units === "km" ? "active" : ""}
-                onClick={() => setUnits("km")}
-              >
-                km
-              </button>
-              <button
-                aria-pressed={units === "mi"}
-                className={units === "mi" ? "active" : ""}
-                onClick={() => setUnits("mi")}
-              >
-                mi
-              </button>
-            </div>
-          </div>
-          <div className="setting-row">
-            <div>
-              <strong>
-                <Headphones size={18} />A little atmosphere
-              </strong>
-              <p>Soft original bell tones. Always your choice.</p>
-            </div>
+            <strong>Sound</strong>
             <button
               className={`switch${sound.enabled ? " active" : ""}`}
               role="switch"
               aria-checked={sound.enabled}
-              aria-label="Ambient sound"
+              aria-label="Sound"
               onClick={() => void sound.toggle()}
             >
               <span />
             </button>
           </div>
-          <p className="settings-note">
-            <ShieldCheck size={17} />
-            Display preferences and passport stamps stay in this browser. No
-            account or location permission is needed. Sound starts muted on
-            every visit.
-          </p>
-          <button
-            className="button secondary full-width"
-            onClick={resetPreferences}
-          >
-            Reset display preferences
-          </button>
+          {clock.mode === "rehearsal" && (
+            <div className="setting-row">
+              <strong>Practice flight</strong>
+              <button
+                className="button secondary compact"
+                onClick={returnToToday}
+              >
+                Back to today
+              </button>
+            </div>
+          )}
+          <div className="settings-links">
+            <button onClick={() => void share()}>
+              <Share2 size={17} /> Share
+            </button>
+            <button
+              onClick={() => {
+                setSettingsOpen(false);
+                setAboutOpen(true);
+              }}
+            >
+              About <ArrowUpRight size={16} />
+            </button>
+            <button
+              onClick={() => {
+                setGraphics("3d");
+                setReducedMotion(systemMotion());
+                if (sound.enabled) void sound.toggle();
+                setToast("Preferences reset");
+              }}
+            >
+              Reset preferences
+            </button>
+          </div>
         </Modal>
       )}
       {aboutOpen && (
-        <Modal
-          title="A little Christmas, for everyone."
-          onClose={() => setAboutOpen(false)}
-        >
-          <div className="about-story">
-            <div className="about-emblem">
-              <BrandMark />
-            </div>
-            <p className="about-lead">
-              The world is waiting.
-              <br />
-              <em>Follow the wonder.</em>
+        <Modal title="About SleighSignal" onClose={() => setAboutOpen(false)}>
+          <div className="about-copy">
+            <p>
+              A fictional Christmas journey for {SEASON}. Santa’s position and
+              arrival times follow an authored schedule, not a GPS feed.
             </p>
             <p>
-              SleighSignal is an independent, open-source Christmas experience.
-              A shared, imagined journey across {WAYPOINTS.length} places — with
-              a little room for wonder along the way.
+              No accounts, ads, analytics or location requests. Preferences and
+              stamps stay in this browser. Hosting is provided by GitHub Pages.
             </p>
-          </div>
-          <div className="setting-row">
-            <div>
-              <strong>
-                <Compass size={18} />
-                An imagined journey
-              </strong>
-              <p>
-                The {SEASON} flight is an authored simulation. Your device clock
-                determines current progress; rehearsal lets you explore at your
-                own pace. Positions, gift counts and city arrival windows are
-                fictional, not real GPS or household delivery estimates.
-              </p>
-            </div>
-          </div>
-          <div className="setting-row">
-            <div>
-              <strong>
-                <ShieldCheck size={18} />A little privacy, by design
-              </strong>
-              <p>
-                No account, location request, ads or analytics. Preferences,
-                stamps and game scores are saved only in this browser when
-                storage is available. Clear stamps in My passport or clear this
-                site’s browser data to remove saved information. Hosting is
-                provided by GitHub Pages, whose{" "}
-                <a
-                  href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  privacy statement
-                </a>{" "}
-                covers its service.
-              </p>
-            </div>
-          </div>
-          <div className="setting-row">
-            <div>
-              <strong>
-                <Heart size={18} />
-                Made to be shared
-              </strong>
-              <p>
-                Original illustrations and sound; Earth outlines from{" "}
-                <a
-                  href="https://www.naturalearthdata.com/about/terms-of-use/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Natural Earth
-                </a>
-                . Fonts and icons are credited in the repository. SleighSignal
-                has no affiliation with NORAD, Google or another Santa tracker.
-              </p>
-            </div>
+            <p>
+              Original illustrations and sound, with geography from Natural
+              Earth. Independent of NORAD and Google.
+            </p>
           </div>
           <a
             className="button secondary full-width"
@@ -593,39 +406,27 @@ export default function App() {
             target="_blank"
             rel="noreferrer"
           >
-            Explore the open-source project <ArrowUpRight size={16} />
+            Source & credits <ArrowUpRight size={16} />
           </a>
-          <p className="dialog-footnote">
-            Season {SEASON} · With love from SleighSignal
-          </p>
         </Modal>
       )}
       {shareLink && (
-        <Modal
-          title="Pass a little wonder along"
-          onClose={() => setShareLink("")}
-        >
-          <p className="dialog-intro">
-            Copy this link to share your city or this moment in the rehearsal.
-          </p>
+        <Modal title="Share" onClose={() => setShareLink("")}>
           <label className="share-link-field">
             <Link size={18} />
             <input
-              aria-label="Journey link to copy"
+              data-dialog-initial-focus
+              aria-label="Link to copy"
               readOnly
               value={shareLink}
               onFocus={(event) => event.target.select()}
             />
           </label>
-          <p className="dialog-footnote">
-            The link contains only a public city and, in rehearsal, the flight
-            time. Your passport and preferences stay with you.
-          </p>
         </Modal>
       )}
       {toast && (
         <div className="toast" role="status">
-          <Check size={17} />
+          <Check size={18} />
           {toast}
         </div>
       )}

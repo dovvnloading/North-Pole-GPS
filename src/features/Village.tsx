@@ -3,14 +3,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  ChevronRight,
   Download,
+  Gift,
   Heart,
-  Sparkles,
-  Trees,
+  Mail,
+  Navigation,
+  Star,
 } from "lucide-react";
-import PaperIcon from "../components/PaperIcon";
-import "./experiences.css";
+import "./village-clean.css";
 
 type PlaceId = "workshop" | "reindeer" | "observatory" | "post" | "launch";
 type VillageProps = { onOpenArcade: () => void; onRehearsal: () => void };
@@ -20,83 +20,53 @@ const art = (name: string) =>
 const places = [
   {
     id: "workshop" as const,
-    title: "Santa’s workshop",
-    short: "The workshop",
-    label: "A little ribbon. A lot of love.",
-    paperIcon: "gift" as const,
+    title: "Workshop",
+    icon: Gift,
     x: 84,
-    y: 56,
-    number: "01",
-    tag: "The heart of the village",
-    art: "workshop",
-    description:
-      "Behind these warm windows, every parcel has a story. Ribbons curl across the tables, wooden toys wait in neat little rows, and the elves are making room for one more helper. That could be you.",
-    fact: "Pull up a stool. Your first twelve parcels are waiting.",
-    button: "Help in the workshop",
+    y: 55,
+    description: "Match each gift to its delivery bag.",
+    button: "Play Gift Sort",
+    close: "",
   },
   {
     id: "reindeer" as const,
-    title: "The reindeer barn",
-    short: "Reindeer barn",
-    label: "Nine friends. Plenty of carrots.",
-    paperIcon: "reindeer" as const,
-    x: 69,
-    y: 59,
-    number: "02",
-    tag: "Follow the little hoofprints",
-    art: "reindeer",
-    description:
-      "There’s a rustle in the hay and a nose at the door. The sleigh team is resting up for the big night. Each reindeer brings something special to the journey — and each would be delighted to meet you.",
-    fact: "Rudolph has saved you a spot by the hay.",
-    button: "Meet the whole team",
+    title: "Reindeer",
+    icon: Heart,
+    x: 66,
+    y: 63,
+    description: "Meet Santa’s nine reindeer.",
+    button: "Meet the team",
+    close: "Hide the team",
   },
   {
     id: "observatory" as const,
-    title: "Stargazing hill",
-    short: "Stargazing hill",
-    label: "The best seat beneath the stars.",
-    paperIcon: "star" as const,
-    x: 87,
-    y: 29,
-    number: "03",
-    tag: "A quiet corner of the sky",
-    art: "postal-compass",
-    description:
-      "Wrap your scarf around twice and take the path uphill. Far from the workshop lights, there’s a sky full of little discoveries. Stay for a moment. There’s no hurry here.",
-    fact: "Look for five stars that make a great big W.",
-    button: "Open the star guide",
+    title: "Stars",
+    icon: Star,
+    x: 86,
+    y: 27,
+    description: "Find the W-shaped constellation.",
+    button: "See the stars",
+    close: "Hide the stars",
   },
   {
     id: "post" as const,
-    title: "The little post office",
-    short: "The post office",
-    label: "Warm wishes travel a long way.",
-    paperIcon: "letter" as const,
+    title: "Postcards",
+    icon: Mail,
     x: 55,
-    y: 47,
-    number: "04",
-    tag: "Postmarked with a little magic",
-    art: "passport",
-    description:
-      "The kettle is on, the postbox is red, and a stack of snowy postcards is waiting by the window. Choose a greeting and take a little piece of the North Pole home with you.",
-    fact: "A keepsake to save, print, or share yourself.",
-    button: "Make a North Pole postcard",
+    y: 44,
+    description: "Choose a greeting and save a postcard.",
+    button: "Make a postcard",
+    close: "Close postcard",
   },
   {
     id: "launch" as const,
-    title: "Santa’s sleigh",
-    short: "The sleigh stop",
-    label: "One sleigh. A whole world to visit.",
-    paperIcon: "sleigh" as const,
-    x: 75,
-    y: 77,
-    number: "05",
-    tag: "Your invitation to come along",
-    art: "santa-sleigh",
-    description:
-      "The bells are polished, the map is folded, and the sleigh is almost packed. Hop aboard a practice flight and follow Santa’s Christmas journey around the world, one stop at a time.",
-    fact: "The practice flight is ready whenever you are.",
+    title: "Sleigh",
+    icon: Navigation,
+    x: 79,
+    y: 80,
+    description: "Preview Santa’s Christmas Eve route.",
     button: "Take a practice trip",
+    close: "",
   },
 ];
 const reindeer = [
@@ -172,7 +142,7 @@ export default function Village({ onOpenArcade, onRehearsal }: VillageProps) {
   const [selected, setSelected] = useState<PlaceId>("workshop");
   const [expanded, setExpanded] = useState(false);
   const [greeting, setGreeting] = useState(
-    "A little wonder, wherever you are.",
+    "Merry Christmas from the North Pole!",
   );
   const [downloadState, setDownloadState] = useState<
     "idle" | "saving" | "saved" | "error"
@@ -184,13 +154,13 @@ export default function Village({ onOpenArcade, onRehearsal }: VillageProps) {
     setSelected(id);
     setExpanded(false);
     setDownloadState("idle");
-    if (window.matchMedia("(max-width: 620px)").matches) {
+    if (window.matchMedia("(max-width: 760px)").matches) {
       window.requestAnimationFrame(() => {
         const heading = storyHeadingRef.current;
         if (!heading) return;
         heading.focus({ preventScroll: true });
         heading.scrollIntoView({
-          block: "start",
+          block: "nearest",
           behavior:
             document.documentElement.dataset.motion === "reduced"
               ? "instant"
@@ -204,175 +174,87 @@ export default function Village({ onOpenArcade, onRehearsal }: VillageProps) {
     else if (selected === "launch") onRehearsal();
     else setExpanded(!expanded);
   };
-  return (
-    <section className="exp-page exp-village" aria-labelledby="village-title">
-      <header className="exp-page-heading">
-        <div>
-          <p className="exp-eyebrow">
-            <span className="exp-chapter">02</span> A field guide to the North
-            Pole
-          </p>
-          <h1 id="village-title">
-            A place for <em>a little wonder.</em>
-          </h1>
-          <p>
-            Follow a snowy path. Find a friendly face. Make yourself at home.
-          </p>
-        </div>
-        <div className="exp-postmark" aria-hidden="true">
-          <PaperIcon name="tree" size={30} />
-          <span>NORTH POLE</span>
-          <strong>90° N</strong>
-          <span>YOU’RE ALWAYS WELCOME</span>
-        </div>
-      </header>
+  const expandable = selected !== "workshop" && selected !== "launch";
 
-      <div className="exp-village-board">
-        <div className="exp-village-scene">
+  return (
+    <section className="village-clean" aria-labelledby="village-title">
+      <h1 id="village-title">Village</h1>
+      <div className="village-layout">
+        <div className="village-scene">
           <img
             src={art("village-panorama")}
-            alt="A hand-painted North Pole village tucked among snowy pine trees, with warm cottage windows and a winding path."
+            alt="Snowy North Pole village with a workshop, reindeer barn, post office and stargazing tower."
             width="1536"
             height="1024"
             fetchPriority="high"
           />
-          <div className="exp-map-caption">
-            <span>YOUR VILLAGE GUIDE</span>
-            <strong>
-              Five little places.
-              <br />
-              <em>So much to discover.</em>
-            </strong>
-            <p>
-              Choose a numbered stop
-              <br />
-              and come on in.
-            </p>
-            <div className="exp-map-compass" aria-hidden="true">
-              N<span>✦</span>S
-            </div>
-          </div>
-          {places.map((p) => (
-            <button
-              key={p.id}
-              className={`exp-map-pin ${selected === p.id ? "is-selected" : ""}`}
-              style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              onClick={() => select(p.id)}
-              aria-label={`Explore ${p.title}`}
-              aria-pressed={selected === p.id}
-              aria-controls="village-place-story"
-            >
-              <span>{p.number}</span>
-              <strong>{p.short}</strong>
-            </button>
-          ))}
-          <span className="exp-map-edition">
-            ILLUSTRATED VISITOR MAP · NORTH POLE
-          </span>
-        </div>
-        <nav className="exp-village-nav" aria-label="Village places">
           {places.map((p) => {
+            const Icon = p.icon;
             return (
               <button
                 key={p.id}
+                className={`village-pin${selected === p.id ? " is-selected" : ""}`}
+                style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 onClick={() => select(p.id)}
-                className={selected === p.id ? "is-selected" : ""}
                 aria-pressed={selected === p.id}
                 aria-controls="village-place-story"
               >
-                <span className="exp-place-number">{p.number}</span>
-                <PaperIcon name={p.paperIcon} size={26} />
-                <span>{p.short}</span>
-                <ChevronRight size={16} />
+                <Icon size={18} aria-hidden="true" />
+                <span>{p.title}</span>
               </button>
             );
           })}
-        </nav>
-      </div>
-
-      <article
-        className="exp-place-panel"
-        id="village-place-story"
-        aria-labelledby="place-title"
-      >
-        <div className="exp-place-illustration">
-          <img
-            src={art(place.art)}
-            alt=""
-            width="768"
-            height="768"
-            loading="lazy"
-          />
-          <span className="exp-place-art-caption">
-            FIELD NOTE {place.number} / NORTH POLE
-          </span>
         </div>
-        <div className="exp-place-story" key={selected}>
-          <p className="exp-eyebrow">{place.tag}</p>
+        <article
+          className="village-panel"
+          id="village-place-story"
+          aria-labelledby="place-title"
+        >
           <h2 id="place-title" ref={storyHeadingRef} tabIndex={-1}>
             {place.title}
           </h2>
-          <p className="exp-place-label">{place.label}</p>
-          <p className="exp-place-description">{place.description}</p>
-          <p className="exp-place-note">
-            <Sparkles size={17} />
-            {place.fact}
-          </p>
+          <p className="village-description">{place.description}</p>
           <button
-            className="exp-primary-button"
+            className="village-action"
             onClick={act}
-            aria-expanded={
-              selected === "workshop" || selected === "launch"
-                ? undefined
-                : expanded
-            }
-            aria-controls={
-              selected === "workshop" || selected === "launch"
-                ? undefined
-                : extraId
-            }
+            aria-expanded={expandable ? expanded : undefined}
+            aria-controls={expandable ? extraId : undefined}
           >
-            {expanded ? "Close the guide" : place.button}
-            <ArrowRight size={17} />
+            {expanded ? place.close : place.button}
+            <ArrowRight size={17} aria-hidden="true" />
           </button>
           {expanded && (
-            <div id={extraId}>
+            <div id={extraId} className="village-extra">
               {selected === "reindeer" && (
-                <div className="exp-reindeer-list">
-                  {reindeer.map(([name, bio], i) => (
-                    <div key={name}>
-                      <span className={i === 8 ? "exp-rudolph" : ""}>
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <p>
-                        <strong>{name}</strong>
-                        <small>{bio}</small>
-                      </p>
-                      {i === 8 && <Heart size={16} />}
-                    </div>
+                <ul className="village-reindeer">
+                  {reindeer.map(([name, bio]) => (
+                    <li key={name}>
+                      <strong>{name}</strong>
+                      <span>{bio}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
               {selected === "observatory" && (
-                <div className="exp-sky-note">
+                <div className="village-stars">
                   <svg
-                    viewBox="0 0 400 120"
+                    viewBox="0 0 300 120"
                     role="img"
-                    aria-label="A simplified W-shaped guide to Cassiopeia’s five main stars"
+                    aria-label="Cassiopeia: five stars in a W shape"
                   >
                     <path
-                      d="M35 25 110 95 195 34 280 89 365 18"
+                      d="M20 24 80 96 150 30 220 88 280 18"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="1.5"
                       strokeDasharray="4 6"
                     />
                     {[
-                      [35, 25],
-                      [110, 95],
-                      [195, 34],
-                      [280, 89],
-                      [365, 18],
+                      [20, 24],
+                      [80, 96],
+                      [150, 30],
+                      [220, 88],
+                      [280, 18],
                     ].map(([x, y]) => (
                       <g key={x} transform={`translate(${x} ${y})`}>
                         <path
@@ -382,25 +264,20 @@ export default function Village({ onOpenArcade, onRehearsal }: VillageProps) {
                       </g>
                     ))}
                   </svg>
-                  <h3>Look for a W in the sky</h3>
-                  <p>
-                    Five bright stars in Cassiopeia make a familiar zigzag. This
-                    little guide shows the shape to look for on a clear night.
-                  </p>
+                  <strong>Cassiopeia</strong>
                   <a
                     href="https://science.nasa.gov/photojournal/a-royal-celebration/"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Explore Cassiopeia with NASA <ArrowUpRight size={16} />
+                    NASA star guide{" "}
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 </div>
               )}
               {selected === "post" && (
-                <div className="exp-postcard-options">
-                  <label htmlFor="postcard-greeting">
-                    Your postcard greeting
-                  </label>
+                <div className="village-postcard">
+                  <label htmlFor="postcard-greeting">Greeting</label>
                   <select
                     id="postcard-greeting"
                     value={greeting}
@@ -409,17 +286,21 @@ export default function Village({ onOpenArcade, onRehearsal }: VillageProps) {
                       setDownloadState("idle");
                     }}
                   >
-                    <option>A little wonder, wherever you are.</option>
+                    <option>Merry Christmas from the North Pole!</option>
                     <option>Wishing you a world of magic.</option>
                     <option>Warm wishes from very far north.</option>
                   </select>
-                  <div className="exp-postcard-preview">
-                    <span>NORTH POLE POST</span>
+                  <div className="village-postcard-preview">
+                    <img
+                      src={art("village-panorama")}
+                      alt=""
+                      width="1536"
+                      height="1024"
+                    />
                     <p>{greeting}</p>
-                    <small>With love, from SleighSignal</small>
                   </div>
                   <button
-                    className="exp-secondary-button"
+                    className="village-download"
                     disabled={downloadState === "saving"}
                     onClick={async () => {
                       setDownloadState("saving");
@@ -432,31 +313,27 @@ export default function Village({ onOpenArcade, onRehearsal }: VillageProps) {
                     }}
                   >
                     {downloadState === "saved" ? (
-                      <Check size={17} />
+                      <Check size={17} aria-hidden="true" />
                     ) : (
-                      <Download size={17} />
+                      <Download size={17} aria-hidden="true" />
                     )}
                     {downloadState === "saving"
-                      ? "Preparing your postcard…"
-                      : "Download your postcard"}
+                      ? "Preparing…"
+                      : "Download postcard"}
                   </button>
-                  <p role="status">
-                    {downloadState === "saved"
-                      ? "Your postcard is ready. Look in your downloads."
-                      : downloadState === "error"
-                        ? "The postcard couldn’t be prepared. Please try again."
-                        : "A full-size illustrated PNG to save, print, or share yourself."}
-                  </p>
+                  {downloadState === "saved" || downloadState === "error" ? (
+                    <p className="village-download-status" role="status">
+                      {downloadState === "saved"
+                        ? "Ready in your downloads."
+                        : "Couldn’t save. Please try again."}
+                    </p>
+                  ) : null}
                 </div>
               )}
             </div>
           )}
-        </div>
-      </article>
-      <p className="exp-village-footnote">
-        <Trees size={15} /> Our own make-believe corner of the North Pole.
-        You’re always welcome here.
-      </p>
+        </article>
+      </div>
     </section>
   );
 }
