@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { createEarthScene } from "./earth-scene";
 import LiteMap from "./LiteMap";
 import type { GlobeProps } from "./types";
 import "./globe.css";
@@ -14,18 +13,27 @@ export default function Globe(props: GlobeProps) {
 
   useEffect(() => {
     if (flat || !container.current || !label.current) return;
+    let cancelled = false;
     let cleanup: (() => void) | undefined;
-    try {
-      cleanup = createEarthScene(
-        container.current,
-        label.current,
-        () => latest.current,
-        () => setUnavailable(true),
-      );
-    } catch {
-      setUnavailable(true);
-    }
-    return () => cleanup?.();
+    // A 2D visit never needs to download the 3D engine. Ignore late imports
+    // after view changes, including React's development effect replay.
+    void import("./earth-scene")
+      .then(({ createEarthScene }) => {
+        if (cancelled || !container.current || !label.current) return;
+        cleanup = createEarthScene(
+          container.current,
+          label.current,
+          () => latest.current,
+          () => setUnavailable(true),
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setUnavailable(true);
+      });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
   }, [flat]);
 
   return (
